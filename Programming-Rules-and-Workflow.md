@@ -27,22 +27,53 @@ Route::resource('cars', CarController::class);
 
 ### 1.2 Controllers
 
-- Controllers must not contain HTML, visual components, or presentation code.
-- They must not contain manually written or hardcoded data.
-- Every method that renders content must return a view located in the corresponding controller or resource folder.
-- All arguments and return values must have explicit types.
-- All `use` imports must appear at the top, after the `namespace` declaration.
-- Data sent to a view must always be grouped in an associative array named `$viewData`, even when only one value is sent.
+- Controllers coordinate the request, models, and response. They must not contain HTML or visual elements.
+- Controllers are not designed to be reused.
+- Reusable functions must not be placed inside controllers.
+- If an operation can be used by different controllers, it must be moved to a utility class or dependency.
+- Controllers must not create tables, databases, or storage structures.
+- Controllers must not contain manually written lists of products or other records.
+- Persistent data must be obtained through Eloquent models.
+- Calling `$request->validate()` inside a controller is prohibited.
+- All validation must be implemented in a `FormRequest` class.
+- Every method parameter must have an explicit type:
 
 ```php
-public function index(): View
-{
-    $viewData = [];
-    $viewData['cars'] = Car::query()->get();
+public function save(ProductSaveRequest $request): RedirectResponse
 
-    return view('car.index')->with('viewData', $viewData);
-}
+public function show(int $id): View
 ```
+
+- Every method must declare its return type.
+- Methods that display a view must return `View`.
+- Methods that redirect must return `RedirectResponse`.
+- Whenever data is sent to a view, it must be placed inside an associative array named exactly `$viewData`.
+- The `$viewData` rule applies even when only one value is sent:
+
+```php
+$viewData = [];
+$viewData['title'] = 'Products';
+$viewData['products'] = $products;
+
+return view('product.index')->with('viewData', $viewData);
+```
+
+- All `$viewData` keys must be written in English and use `camelCase`.
+- Controllers must access model columns through getters.
+
+**Correct:**
+
+```php
+$product->getName()
+```
+
+**Incorrect:**
+
+```php
+$product->name
+$product['name']
+```
+- Reusable dependencies must be received through constructor dependency injection.
 
 ### 1.3 Validation
 
