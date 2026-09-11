@@ -76,9 +76,9 @@ For the business, this proposal integrates all information in one place, reduces
 
 > **<img width="351" height="441" alt="image" src="https://github.com/user-attachments/assets/4194b1c8-141c-4e1e-87d5-991da752d23b" />**
 
-El cliente (navegador móvil o de escritorio) envía peticiones HTTP a routes/web.php, que las enruta hacia el CarController dentro de la capa de Controllers. El controlador depende de la capa de Views (Blade: cars, layout) para renderizar la respuesta, y de la capa de Models (Eloquent: Car) para obtener o modificar datos. Los modelos se comunican con la base de datos MySQL a través del ORM de Eloquent, cuyo esquema es definido por las Migrations (create_cars_table). Las flechas punteadas rojas indican dependencia entre capas, las negras indican comunicación directa, y las naranjas representan el ciclo de request/response HTTP con el cliente.
+The client (mobile or desktop browser) sends HTTP requests to `routes/web.php`, which routes them to the `CarController` within the Controllers layer. The controller relies on the Views layer (Blade: `cars`, `layout`) to render the response and on the Models layer (Eloquent: `Car`) to retrieve or modify data. The models communicate with the MySQL database via the Eloquent ORM, the schema of which is defined by Migrations (`create_cars_table`). Red dotted arrows indicate dependencies between layers, black arrows indicate direct communication, and orange arrows represent the HTTP request/response cycle with the client. 
 
-El Diagrama se hizo con Car como modelo de referencia, pero la misma estructura de carpetas (Views/Controllers/Models/Migrations) se repite para el resto de entidades: Reserve, Location, Payment, Category, State y User.
+The diagram uses `Car` as the reference model, but the same folder structure (Views/Controllers/Models/Migrations) applies to the other entities: `Reserve`, `Location`, `Payment`, `Category`, `State`, and `User`.
 
 ---
 
