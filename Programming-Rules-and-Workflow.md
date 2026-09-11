@@ -126,13 +126,13 @@ public function setDailyPrice(float $dailyPrice): void
 ```bash
 git switch development
 git pull origin development
-git switch -c feature/hu-04-vehicle-catalog
+git switch -c feature/Hu-04-vehicle-catalog
 
 # Work, verify, and run Pint before committing.
 ./vendor/bin/pint
 git add <files>
 git commit -m "feat: add vehicle catalog"
-git push -u origin feature/hu-04-vehicle-catalog
+git push -u origin feature/Hu-04-vehicle-catalog
 ```
 
 After the push, a Pull Request is opened against `development`. The next story must not begin until the coordinator confirms the merge and the availability of the new cumulative version.
@@ -143,7 +143,7 @@ After the push, a Pull Request is opened against `development`. The next story m
 
 ### 3.1 Author Comment
 
-Every created or modified `.php`, `.blade.php`, or `.sql` file must begin with a comment block containing:
+Every created or modified `.php`, `.blade.php`, or `.mysql` file must begin with a comment block containing:
 
 - `Author`: the full name of the person responsible for the change.
 - `Date`: the change date in `YYYY-MM-DD` format.
