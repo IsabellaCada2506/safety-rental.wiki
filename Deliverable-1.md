@@ -18,9 +18,9 @@ The Safety Rental logo combines the silhouette of a car with a protective shield
 
 ### Team Logo Image
 
-> **
+> 
 <img width="273" height="271" alt="image" src="https://github.com/user-attachments/assets/e1376ea9-21e9-40f3-b952-8e15a651ad02" />
-**
+
 
 ---
 
@@ -66,7 +66,7 @@ For the business, this proposal integrates all information in one place, reduces
 
 **Link:** [Safety Rental Class Diagram](https://drive.google.com/file/d/1UHXvidZjD7_D1TsfUVZEVOplUDiggSuX/view?usp=sharing)
 
-> **<img width="1432" height="1024" alt="image" src="https://github.com/user-attachments/assets/ac68958f-8346-4751-a435-e8e799165d40" />**
+> **<img width="1232" height="924" alt="image" src="https://github.com/user-attachments/assets/ac68958f-8346-4751-a435-e8e799165d40" />**
 
 ---
 
