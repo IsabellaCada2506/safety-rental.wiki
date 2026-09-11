@@ -122,14 +122,95 @@ public function store(CarStoreRequest $request): RedirectResponse
 
 ### 1.4 Views
 
-- All views must use **Blade**.
-- Mixing HTML with raw PHP through `<?php ?>` is prohibited.
-- Views must remain simple and limited to presentation concerns.
-- Image references and links must be defined in the view, not in the controller.
+- All HTML must be placed exclusively inside Blade files.
+- Building HTML inside controllers, models, requests, services, or route files is prohibited.
+- Views must be stored inside `resources/views`.
+- Every controller that returns views must have an associated folder inside `resources/views`. The folder name must be singular and lowercase.
+
+**Example:**
+
+```text
+ProductController
+resources/views/product/
+```
+- Every controller method that displays a page must have an associated view.
+
+**Example:**
+
+```text
+ProductController::index()
+```
+
+It must return:
+
+```php
+view('product.index')
+```
+
+This corresponds to:
+
+```text
+resources/views/product/index.blade.php
+```
+- All views must extend the master layout:
 
 ```blade
-<img src="{{ asset('images/cars/default-car.jpg') }}" alt="{{ __('cars.default_image_alt') }}">
+@extends('layouts.app')
 ```
+- Only `resources/views/layouts/app.blade.php` may contain the general HTML structure:
+
+```html
+<html>
+<head>
+<body>
+```
+- Repeating the complete HTML structure inside child views is prohibited.
+- Child views must use sections:
+
+```blade
+@section('title', $viewData['title'])
+
+@section('content')
+    ...
+@endsection
+```
+- Views must receive arrays exclusively through `$viewData`.
+- When a view accesses a model attribute, it must use a getter.
+
+**Correct:**
+
+```blade
+{{ $product->getName() }}
+```
+
+**Incorrect:**
+
+```blade
+{{ $product->name }}
+{{ $product['name'] }}
+```
+
+- Links and image paths must be defined inside views.
+
+```blade
+<img src="{{ asset('images/product.png') }}" alt="Product">
+```
+- Controllers must not send image links through `$viewData`, unless the URL is data stored in the database.
+- Every form must include CSRF protection:
+
+```blade
+@csrf
+```
+- Update and delete forms must specify the corresponding HTTP method:
+
+```blade
+@method('PUT')
+@method('DELETE')
+```
+- Validation messages must be displayed through `$errors`.
+- Different languages must not be mixed within the same interface.
+- If the application is bilingual, all visible text must use translation files.
+- Translation keys must be written in English, and each page must display only the selected language.
 
 ### 1.5 Models and Database
 
