@@ -265,36 +265,406 @@ resources/views/product/index.blade.php
 - If the application is bilingual, all visible text must use translation files.
 - Translation keys must be written in English, and each page must display only the selected language.
 
-### 1.5 Models and Database
+### 1.5 Eloquent and Queries
 
-- Only **Eloquent** may be used. Raw SQL is prohibited.
-- Table names must be plural.
-- All models and tables must use timestamps.
-- Every migration must implement complete and reversible `up()` and `down()` methods.
-- **Eager Loading** through `with()` is mandatory when querying relationships to prevent N+1 problems.
-- Getters and setters are mandatory for reading or changing attributes. Direct access such as `$car->price` is prohibited.
-- Mass assignment must be explicitly controlled through `$fillable` or `$guarded`.
-- Every model must have a Factory and use the `HasFactory` trait.
-- The project must include Seeders for all required initial or test data.
+- Only **Eloquent** may be used to access the database.
+- Writing or executing raw SQL is prohibited.
+- Concatenating variables inside SQL queries is prohibited.
+
+**Incorrect:**
 
 ```php
-$cars = Car::query()
-    ->with(['category', 'location'])
+$query = "SELECT * FROM products WHERE name = '".$name."'";
+```
+
+- Each Eloquent model must represent a database table.
+- Controllers, FormRequests, interfaces, Services, Service Providers, Traits, and Helpers must not represent database tables.
+- Table names must be plural and use `snake_case`.
+
+**Correct examples:**
+
+```text
+products
+order_details
+users
+rental_locations
+```
+**Incorrect examples:**
+
+```text
+Product
+orderDetail
+UserTable
+```
+- Column names must use `snake_case`.
+
+**Correct examples:**
+
+```text
+license_plate
+created_at
+product_id
+emergency_contact_name
+```
+**Incorrect examples:**
+
+```text
+licensePlate
+createdAt
+ProductId
+```
+- Eager Loading must be used when related data is required for multiple records.
+
+```php
+$products = Product::query()
+    ->with('comments')
     ->get();
 ```
+- Eager Loading must be used to prevent the N+1 query problem.
+- Eager Loading does not necessarily mean that Eloquent executes only one SQL query. It means that Eloquent avoids executing an additional query for every individual record.
+- Accessing relationships repeatedly inside a loop is prohibited when the relationships have not been loaded beforehand.
+
+**Incorrect:**
 
 ```php
-public function getDailyPrice(): float
-{
-    return (float) $this->attributes['daily_price'];
-}
+$products = Product::query()->get();
 
-public function setDailyPrice(float $dailyPrice): void
-{
-    $this->attributes['daily_price'] = $dailyPrice;
+foreach ($products as $product) {
+    $comments = $product->comments()->get();
 }
 ```
 
+**Correct:**
+
+```php
+$products = Product::query()
+    ->with('comments')
+    ->get();
+
+foreach ($products as $product) {
+    $comments = $product->getComments();
+}
+```
+- Relationship getters must retrieve relationships that were previously loaded with Eager Loading.
+
+---
+
+### 1.6 Migrations
+
+- All new database tables must be created through migrations.
+- Each new domain table must have its own migration file.
+
+**Example:**
+
+```text
+database/migrations/2026_09_11_120000_create_products_table.php
+```
+- Every migration must implement `up()` and `down()` methods with the `void` return type.
+
+```php
+public function up(): void
+{
+    // Create or modify the database structure.
+}
+
+public function down(): void
+{
+    // Reverse exactly what was performed by up().
+}
+```
+
+- The `up()` method must create or modify the database structure.
+- The `down()` method must reverse exactly what was performed by the `up()` method.
+- Table names must be plural and use `snake_case`.
+- Column names must use `snake_case`.
+- Every domain table must have a primary key.
+
+```php
+$table->id();
+```
+- Every domain table must include timestamps.
+
+```php
+$table->timestamps();
+```
+- Foreign keys must use a type compatible with the primary key of the related table.
+- Foreign keys should preferably be created using `foreignId()` and `constrained()`.
+- Migrations must not insert initial, sample, or test data.
+- Initial and test data must be created through Factories and Seeders.
+- A migration that has already been executed in a shared environment must not be modified.
+- When an existing table needs to be changed, a new migration must be created.
+
+**Incorrect:**
+
+```text
+Modify a migration that was already pushed and executed by other team members.
+```
+
+**Correct:**
+
+```bash
+php artisan make:migration add_status_to_reservations_table
+```
+
+#### Executing migrations
+
+To execute all pending migrations:
+
+```bash
+php artisan migrate
+```
+
+This command preserves the existing information and executes only migrations that have not been executed previously.
+To verify the status of every migration:
+
+```bash
+php artisan migrate:status
+```
+
+To reverse all migrations:
+
+```bash
+php artisan migrate:reset
+```
+
+To delete all tables and execute every migration again:
+
+```bash
+php artisan migrate:fresh
+```
+To delete all tables, execute every migration, and run all Seeders:
+
+```bash
+php artisan migrate:fresh --seed
+```
+Before executing migrations after modifying the local configuration, clear the Laravel configuration cache:
+
+```bash
+php artisan config:clear
+```
+
+#### Recommended migration verification sequence
+
+```bash
+php artisan config:clear
+php artisan migrate:fresh --seed
+php artisan migrate:status
+```
+---
+
+### 1.7 Models
+
+- Every model must be stored inside `app/Models`.
+
+```text
+app/Models/Product.php
+app/Models/Car.php
+app/Models/Reservation.php
+```
+
+- Model names must be singular and use `PascalCase`.
+
+**Correct:**
+
+```text
+Product
+Car
+```
+
+**Incorrect:**
+
+```text
+products
+cars
+```
+
+- Every model must include a PHPDoc block immediately above the class.
+- The PHPDoc block must document all database columns, their types, nullability, and purpose.
+- Attributes must be documented using `$this->attributes`.
+
+**Mandatory format:**
+
+```php
+ * $this->attributes['attribute_name'] - type - description
+```
+
+**Example:**
+
+```php
+/**
+ * USER ATTRIBUTES
+ * $this->attributes['id']                          - int         - contains the user primary key
+ * $this->attributes['role']                        - string      - contains the user role
+ * $this->attributes['name']                        - string      - contains the user first name
+ */
+```
+- Database columns must not be declared as regular private class properties because Eloquent manages them dynamically through `$attributes`.
+
+**Incorrect:**
+
+```php
+private string $name;
+private int $price;
+```
+- All modifiable attributes must have explicitly typed getters and setters.
+- The primary key must have a getter.
+
+```php
+public function getId(): int
+{
+    return (int) $this->attributes['id'];
+}
+```
+
+- Creating a `setId()` method is prohibited.
+
+**Incorrect:**
+
+```php
+public function setId(int $id): void
+{
+    $this->attributes['id'] = $id;
+}
+```
+- Getter and setter names must use `camelCase`.
+
+```php
+getLicensePlate()
+setLicensePlate()
+getEmergencyContactName()
+setEmergencyContactName()
+```
+- Getters must return the type corresponding to the attribute.
+
+```php
+public function getName(): string
+{
+    return $this->attributes['name'];
+}
+```
+- Setters must receive an explicitly typed parameter and return `void`.
+
+```php
+public function setName(string $name): void
+{
+    $this->attributes['name'] = $name;
+}
+```
+- Nullable attributes must use nullable types.
+- Accessing model columns through public properties or arrays outside getters and setters is prohibited.
+
+**Incorrect:**
+
+```php
+$product->name;
+$product['name'];
+```
+
+**Correct:**
+
+```php
+$product->getName();
+$product->setName('Example');
+```
+- Every model must explicitly declare timestamps.
+
+```php
+public $timestamps = true;
+```
+- Every model must include `$fillable` with the attributes allowed for mass assignment.
+- Every model must include `$guarded` with the primary key.
+- `$fillable`, `$guarded`, `$hidden`, and casts may retain the visibility required by Eloquent. They do not need to be private.
+- Sensitive attributes must be declared in `$hidden`.
+- Special data types must be declared in `casts()`.
+- Eloquent relationship methods must declare their corresponding return type.
+
+---
+
+### 1.8 Factories
+
+- Factories must be stored inside `database/factories`.
+
+```text
+database/factories/ProductFactory.php
+database/factories/CarFactory.php
+database/factories/UserFactory.php
+```
+
+- A Factory defines a reusable pattern for generating valid test data.
+- If a Factory physically exists for a model, that model must use the `HasFactory` trait.
+- If no Factory physically exists for a model, the model must not use `HasFactory`.
+- The data generated by a Factory must comply with:
+
+  - The migration column types.
+  - The migration nullability.
+  - Unique constraints.
+  - Foreign-key constraints.
+  - FormRequest validation rules.
+
+- Factories must not manually generate the primary key, `created_at`, or `updated_at`.
+
+**Incorrect:**
+
+```php
+return [
+    'id' => 1,
+    'name' => fake()->name(),
+    'created_at' => now(),
+    'updated_at' => now(),
+];
+```
+
+**Correct:**
+
+```php
+return [
+    'name' => fake()->name(),
+    'description' => fake()->sentence(),
+    'price' => fake()->numberBetween(50000, 500000),
+];
+```
+
+- Factory variable names, methods, attributes, and states must be written in English.
+- A Factory must return an array.
+
+---
+
+### 1.9 Seeders
+
+- Seeders must be stored inside `database/seeders`.
+
+```text
+database/seeders/ProductSeeder.php
+database/seeders/CarSeeder.php
+database/seeders/DatabaseSeeder.php
+```
+
+- Every new domain table must have enough test data to verify the required functionality.
+- Seeders must create independent records before creating dependent records.
+- Controllers must not be used to create initial or test data.
+- Every `run()` method must return `void`.
+- The main `DatabaseSeeder` must call the required Seeders in the correct dependency order.
+
+```php
+public function run(): void
+{
+    $this->call([
+        UserSeeder::class,
+        CategorySeeder::class,
+        CarSeeder::class,
+    ]);
+}
+```
+- Seeders must be executable through:
+
+```bash
+php artisan db:seed
+```
+- The complete project must be reconstructable using:
+
+```bash
+php artisan migrate:fresh --seed
+```
 ---
 
 ## 2. GitHub Workflow — Cumulative Methodology
