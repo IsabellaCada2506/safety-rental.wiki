@@ -78,7 +78,7 @@ For the business, this proposal integrates all information in one place, reduces
 
 El cliente (navegador móvil o de escritorio) envía peticiones HTTP a routes/web.php, que las enruta hacia el CarController dentro de la capa de Controllers. El controlador depende de la capa de Views (Blade: cars, layout) para renderizar la respuesta, y de la capa de Models (Eloquent: Car) para obtener o modificar datos. Los modelos se comunican con la base de datos MySQL a través del ORM de Eloquent, cuyo esquema es definido por las Migrations (create_cars_table). Las flechas punteadas rojas indican dependencia entre capas, las negras indican comunicación directa, y las naranjas representan el ciclo de request/response HTTP con el cliente.
 
-El ejemplo usa Car como modelo de referencia, pero la misma estructura de carpetas (Views/Controllers/Models/Migrations) se repite para el resto de entidades: Reserve, Location, Payment, Category, State y User.
+El Diagrama se hizo con Car como modelo de referencia, pero la misma estructura de carpetas (Views/Controllers/Models/Migrations) se repite para el resto de entidades: Reserve, Location, Payment, Category, State y User.
 
 ---
 
