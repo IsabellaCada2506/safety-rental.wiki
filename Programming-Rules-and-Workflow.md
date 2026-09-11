@@ -12,18 +12,47 @@
 
 ### 1.1 Routes
 
-- Using `echo` in route files is prohibited.
-- Every route must point to a controller method. Closures are prohibited except in temporary tests that must never reach a commit or Pull Request.
-- Class-reference syntax must be used: `[CarController::class, 'index']`.
-- `Route::resource()` must be used when a resource follows conventional CRUD operations.
-- Route files are limited to connecting HTTP requests to controllers; they must not contain validation, queries, or business logic.
+- All web routes must be defined exclusively in `routes/web.php`.
+- All console routes must be defined exclusively in `routes/console.php`.
+- Route files may only connect a URL to a controller method.
+- Validation, queries, object creation, session access, and business logic must not be placed in route files.
+- Controllers must be imported using `use`.
+- Routes must use class references:
 
 ```php
-use App\Http\Controllers\CarController;
-use Illuminate\Support\Facades\Route;
-
-Route::resource('cars', CarController::class);
+[ProductController::class, 'index']
 ```
+
+- Using controllers as strings is prohibited:
+
+```php
+'ProductController@index'
+```
+
+- The main route segments must be stored in variables and reused through concatenation:
+
+```php
+$basePath = '/';
+$productPath = 'products';
+$createPath = 'create';
+
+Route::get(
+    $basePath.$productPath.'/'.$createPath,
+    [ProductController::class, 'create']
+)->name('product.create');
+```
+
+- Route variables must be local to the `web.php` file, written in English, and use `camelCase`.
+- Every route must have a name assigned through `name()`.
+- The appropriate HTTP method must be used:
+
+  - `GET`: retrieve or display information.
+  - `POST`: store information.
+  - `PUT` or `PATCH`: update information.
+  - `DELETE`: delete information.
+
+- Modifying data through `GET` routes is prohibited.
+- Routes must remain compact, readable, and free of unnecessary blank lines.
 
 ### 1.2 Controllers
 
