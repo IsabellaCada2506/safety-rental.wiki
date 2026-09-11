@@ -1,0 +1,170 @@
+# Programming Rules and Workflow
+
+**Project:** Car Rental Platform  
+**Technology:** PHP and Laravel 13  
+**Nature:** Mandatory technical standard
+
+> This document establishes the non-negotiable implementation rules by layer and the official collaboration workflow.
+
+---
+
+## 1. Strict Layer Rules
+
+### 1.1 Routes
+
+- Using `echo` in route files is prohibited.
+- Every route must point to a controller method. Closures are prohibited except in temporary tests that must never reach a commit or Pull Request.
+- Class-reference syntax must be used: `[CarController::class, 'index']`.
+- `Route::resource()` must be used when a resource follows conventional CRUD operations.
+- Route files are limited to connecting HTTP requests to controllers; they must not contain validation, queries, or business logic.
+
+```php
+use App\Http\Controllers\CarController;
+use Illuminate\Support\Facades\Route;
+
+Route::resource('cars', CarController::class);
+```
+
+### 1.2 Controllers
+
+- Controllers must not contain HTML, visual components, or presentation code.
+- They must not contain manually written or hardcoded data.
+- Every method that renders content must return a view located in the corresponding controller or resource folder.
+- All arguments and return values must have explicit types.
+- All `use` imports must appear at the top, after the `namespace` declaration.
+- Data sent to a view must always be grouped in an associative array named `$viewData`, even when only one value is sent.
+
+```php
+public function index(): View
+{
+    $viewData = [];
+    $viewData['cars'] = Car::query()->get();
+
+    return view('car.index')->with('viewData', $viewData);
+}
+```
+
+### 1.3 Validation
+
+- Validation inside controllers is prohibited.
+- All input validation must be implemented exclusively in a `FormRequest` class.
+- Calling `$request->validate()` from a controller is prohibited.
+
+```php
+public function store(CarStoreRequest $request): RedirectResponse
+{
+    $validatedData = $request->validated();
+    Car::query()->create($validatedData);
+
+    return redirect()->route('cars.index');
+}
+```
+
+### 1.4 Views
+
+- All views must use **Blade**.
+- Mixing HTML with raw PHP through `<?php ?>` is prohibited.
+- Views must remain simple and limited to presentation concerns.
+- Image references and links must be defined in the view, not in the controller.
+
+```blade
+<img src="{{ asset('images/cars/default-car.jpg') }}" alt="{{ __('cars.default_image_alt') }}">
+```
+
+### 1.5 Models and Database
+
+- Only **Eloquent** may be used. Raw SQL is prohibited.
+- Table names must be plural.
+- All models and tables must use timestamps.
+- Every migration must implement complete and reversible `up()` and `down()` methods.
+- **Eager Loading** through `with()` is mandatory when querying relationships to prevent N+1 problems.
+- Getters and setters are mandatory for reading or changing attributes. Direct access such as `$car->price` is prohibited.
+- Mass assignment must be explicitly controlled through `$fillable` or `$guarded`.
+- Every model must have a Factory and use the `HasFactory` trait.
+- The project must include Seeders for all required initial or test data.
+
+```php
+$cars = Car::query()
+    ->with(['category', 'location'])
+    ->get();
+```
+
+```php
+public function getDailyPrice(): float
+{
+    return (float) $this->attributes['daily_price'];
+}
+
+public function setDailyPrice(float $dailyPrice): void
+{
+    $this->attributes['daily_price'] = $dailyPrice;
+}
+```
+
+---
+
+## 2. GitHub Workflow — Cumulative Methodology
+
+### Mandatory Principles
+
+| Rule | Mandatory requirement |
+|---|---|
+| Repository | Forks are not used. Every team member clones the main repository. |
+| `main` | Protected, stable production branch. |
+| `development` | Protected cumulative integration branch. |
+| `feature/user-story-name` | One separate branch per user story. |
+| Sequence | Development proceeds one story at a time, not through unrestricted parallel work. |
+| Authorization | Before a user story begins, the coordinator confirms that the previous one was merged into `development`. |
+| Origin | Every new branch starts from the latest `development` version. |
+| Integration | Every change ends with a commit, push, and Pull Request targeting `development`. |
+| Approval | The coordinator reviews, approves, and merges. |
+| Protection | Direct pushes to `main` or `development` are prohibited. |
+| Acceptance Criteria | Every change must be proposed and communicated to the coordinator before implementation. |
+
+### Official Sequence
+
+```bash
+git switch development
+git pull origin development
+git switch -c feature/hu-04-vehicle-catalog
+
+# Work, verify, and run Pint before committing.
+./vendor/bin/pint
+git add <files>
+git commit -m "feat: add vehicle catalog"
+git push -u origin feature/hu-04-vehicle-catalog
+```
+
+After the push, a Pull Request is opened against `development`. The next story must not begin until the coordinator confirms the merge and the availability of the new cumulative version.
+
+---
+
+## 3. Commit Convention — Conventional Commits
+
+| Type | Mandatory use | Example |
+|---|---|---|
+| `feat` | New functionality | `feat: add category CRUD` |
+| `fix` | Bug fix | `fix: prevent duplicate license plates` |
+| `test` | Add or update tests | `test: cover car registration validation` |
+| `docs` | Documentation only | `docs: update installation guide` |
+| `refactor` | Internal change without changing behavior | `refactor: extract rental cost service` |
+| `chore` | Maintenance, configuration, or auxiliary work | `chore: update development dependencies` |
+| `style` | Formatting without functional changes | `style: apply Pint formatting` |
+
+### Mandatory Rules
+
+- One commit represents one logical change. Mixing a feature with an unrelated fix, or combining types such as `feat` and `fix` in the same commit, is prohibited.
+- The message must use an imperative or present-tense verb, be written in lowercase, and precisely describe the change.
+- Official repository messages are written in English to comply with the project-wide code language policy.
+
+**Format:**
+
+```text
+type: imperative description
+```
+
+---
+
+## 4. Final Golden Rule — Pull Request Condition
+
+> **OFFICIAL WARNING:** Before opening a Pull Request against `development`, the code must comply with **100% of the rules in both documents**, without exception. This expressly includes running Laravel Pint, providing the mandatory `Author`, `Date`, and `Description` comments, and using English exclusively in code, comments, and technical documentation. Any Pull Request that violates even one of these directives will be **rejected immediately** and referred back to this documentation for complete correction.
