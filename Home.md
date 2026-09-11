@@ -1,12 +1,12 @@
-## Bienvenido a Safety-Rental 
+## Welcome to Safety-Rental
 
-Safety Rental es una plataforma web orientada a modernizar y simplificar el alquiler de vehículos particulares en Medellín.  
-El sistema se encarga de centralizar la oferta de automóviles por categorías y sedes físicas, permitiendo a los usuarios consultar disponibilidad, comparar características entre uno y otro además de realizar reservas de manera organizada y ágil, reduciendo las demoras que puede tener la renta presencial o informal de vehículos. 
+Safety-Rental is a web platform designed to modernize and simplify the rental of private vehicles in Medellín.  
+The system centralizes vehicle listings by category and physical location, allowing users to check availability, compare features, and make reservations quickly and efficiently, thereby reducing the delays often associated with in-person or informal vehicle rentals. 
 
-Integrantes: 
-- Wendy Atehourtua 
-- Isabella Cadavid 
-- Isabella Ocampo 
-- Alejandro Correa
+Team Members: 
+- Wendy Atehourtua:
+- Isabella Cadavid: 
+- Isabella Ocampo: 
+- Alejandro Correa: 
 
 
