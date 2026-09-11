@@ -106,19 +106,72 @@ $product['name']
 
 ### 1.3 Validation
 
-- Validation inside controllers is prohibited.
-- All input validation must be implemented exclusively in a `FormRequest` class.
-- Calling `$request->validate()` from a controller is prohibited.
+- Every form that receives user input must have a corresponding `FormRequest` class.
+- FormRequest classes must be stored inside:
+
+```text
+app/Http/Requests
+```
+- The FormRequest class name must clearly indicate the operation it validates.
+
+**Examples:**
+
+```text
+ProductSaveRequest
+ProductUpdateRequest
+```
+- The `authorize()` method must return `bool`.
 
 ```php
-public function store(CarStoreRequest $request): RedirectResponse
+public function authorize(): bool
 {
-    $validatedData = $request->validated();
-    Car::query()->create($validatedData);
-
-    return redirect()->route('cars.index');
+    return true;
 }
 ```
+- The `rules()` method must return `array`.
+
+```php
+public function rules(): array
+{
+    return [
+        'name' => [
+            'required',
+            'string',
+            'max:255',
+        ],
+        'price' => [
+            'required',
+            'integer',
+            'min:1',
+        ],
+    ];
+}
+```
+- Controllers must work exclusively with validated data.
+
+```php
+$validatedData = $request->validated();
+```
+- Calling `$request->validate()` from a controller is prohibited.
+
+**Incorrect:**
+
+```php
+$validatedData = $request->validate([
+    'name' => ['required', 'string'],
+]);
+```
+**Correct:**
+
+```php
+public function store(ProductSaveRequest $request): RedirectResponse
+{
+    $validatedData = $request->validated();
+
+    // Use only $validatedData from this point forward.
+}
+```
+- Validation rules must correspond exactly to the data types and restrictions defined in the related migration.
 
 ### 1.4 Views
 
