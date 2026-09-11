@@ -72,7 +72,7 @@ For the business, this proposal integrates all information in one place, reduces
 
 ## 4. Architecture Diagram
 
-**Link:** [Safety Rental Architecture Diagram]()
+**Link:** [Safety Rental Architecture Diagram](https://drive.google.com/file/d/1JwfI6QBrMRdDBhDVkRV-badCFHV3zQsN/view?usp=sharing)
 
 > **<img width="351" height="441" alt="image" src="https://github.com/user-attachments/assets/cc00ff52-eddf-47c5-ba50-7aedc8e0a40c" />**
 
