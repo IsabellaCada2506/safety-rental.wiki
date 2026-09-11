@@ -335,8 +335,6 @@ After the push, a Pull Request is opened against `development`. The next story m
 
 ## 3. Internal Documentation Rules
 
-### 3.1 Author Comment
-
 Every created or modified `.php`, `.blade.php`, or `.mysql` file must begin with a comment block containing:
 
 - `Author`: the full name of the person responsible for the change.
@@ -378,30 +376,6 @@ namespace App\Models;
  * Description: Defines the initial vehicle catalog data.
  */
 ```
-
-### 3.2 Models and Attributes
-
-- Eloquent models **must not declare table columns as class properties**, because Eloquent manages them dynamically through the `$attributes` array.
-- Every model must document all its database columns in a PHPDoc block placed immediately above the class.
-- Every attribute must be documented using `$this->attributes['attribute_name']`.
-- Each documented attribute must include:
-  - The exact database column name.
-  - A type consistent with the database.
-  - Its nullability when applicable.
-  - A short and specific description written in English.
-- Optional attributes must use nullable types such as `string|null`, `int|null`, or `Carbon|null`.
-- Primary keys, foreign keys, timestamps, and special framework attributes must also be documented.
-- Attribute names must match the corresponding migration exactly.
-- Timestamp attributes must always be included.
-- If the model contains relationships, they must be documented in a separate `RELATIONSHIPS` section inside the same PHPDoc block.
-- The documentation must be updated whenever a migration adds, removes, renames, or modifies a column.
-
-Every attribute must follow this mandatory format:
-
-```php
- * $this->attributes['attribute_name'] - type - description
-```
-
 ---
 
 ## 4. Commit Convention — Conventional Commits
