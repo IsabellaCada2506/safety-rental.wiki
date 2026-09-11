@@ -139,7 +139,78 @@ After the push, a Pull Request is opened against `development`. The next story m
 
 ---
 
-## 3. Commit Convention — Conventional Commits
+## 3. Internal Documentation Rules
+
+### 3.1 Author Comment
+
+Every created or modified `.php`, `.blade.php`, or `.sql` file must begin with a comment block containing:
+
+- `Author`: the full name of the person responsible for the change.
+- `Date`: the change date in `YYYY-MM-DD` format.
+- `Description`: a short, specific description written in English.
+
+In PHP files, the block must be the **first content after `<?php`**. In Blade or SQL files, it must be the first content in the file. If several authors contribute, one `Author` line must be added for each contributor; existing attribution must not be removed.
+
+**PHP example:**
+
+```php
+<?php
+
+/**
+ * Author: Isabella Cadavid Posada
+ * Date: 2026-09-11
+ * Description: Manages the vehicle catalog domain model.
+ */
+
+namespace App\Models;
+```
+
+**Blade example:**
+
+```blade
+{{--
+    Author: Isabella Cadavid Posada
+    Date: 2026-09-11
+    Description: Displays the vehicle catalog.
+--}}
+```
+
+**SQL example:**
+
+```sql
+/*
+ * Author: Isabella Cadavid Posada
+ * Date: 2026-09-11
+ * Description: Defines the initial vehicle catalog data.
+ */
+```
+
+### 3.2 Models and Attributes
+
+- Eloquent models **must not declare table columns as class properties**, because Eloquent manages them dynamically through the `$attributes` array.
+- Every model must document all its database columns in a PHPDoc block placed immediately above the class.
+- Every attribute must be documented using `$this->attributes['attribute_name']`.
+- Each documented attribute must include:
+  - The exact database column name.
+  - A type consistent with the database.
+  - Its nullability when applicable.
+  - A short and specific description written in English.
+- Optional attributes must use nullable types such as `string|null`, `int|null`, or `Carbon|null`.
+- Primary keys, foreign keys, timestamps, and special framework attributes must also be documented.
+- Attribute names must match the corresponding migration exactly.
+- Timestamp attributes must always be included.
+- If the model contains relationships, they must be documented in a separate `RELATIONSHIPS` section inside the same PHPDoc block.
+- The documentation must be updated whenever a migration adds, removes, renames, or modifies a column.
+
+Every attribute must follow this mandatory format:
+
+```php
+ * $this->attributes['attribute_name'] - type - description
+```
+
+---
+
+## 4. Commit Convention — Conventional Commits
 
 | Type | Mandatory use | Example |
 |---|---|---|
@@ -165,6 +236,6 @@ type: imperative description
 
 ---
 
-## 4. Final Golden Rule — Pull Request Condition
+## 5. Final Golden Rule — Pull Request Condition
 
 > **OFFICIAL WARNING:** Before opening a Pull Request against `development`, the code must comply with **100% of the rules in both documents**, without exception. This expressly includes running Laravel Pint, providing the mandatory `Author`, `Date`, and `Description` comments, and using English exclusively in code, comments, and technical documentation. Any Pull Request that violates even one of these directives will be **rejected immediately** and referred back to this documentation for complete correction.
