@@ -572,8 +572,7 @@ $product->setName('Example');
 public $timestamps = true;
 ```
 - Every model must include `$fillable` with the attributes allowed for mass assignment.
-- Every model must include `$guarded` with the primary key.
-- `$fillable`, `$guarded`, `$hidden`, and casts may retain the visibility required by Eloquent. They do not need to be private.
+- `$fillable`, `$hidden`, and casts may retain the visibility required by Eloquent. They do not need to be private.
 - Sensitive attributes must be declared in `$hidden`.
 - Special data types must be declared in `casts()`.
 - Eloquent relationship methods must declare their corresponding return type.
