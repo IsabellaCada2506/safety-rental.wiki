@@ -88,4 +88,4 @@ The diagram uses `Car` as the reference model, but the same folder structure (Vi
 
 **Project Link:** [Safety Rental GitHub Project](https://github.com/users/IsabellaCada2506/projects/1)
 
-**GCP Link:** ________________________________________
+**GCP Link:** [Safety Rental](http://136.116.192.153/)
