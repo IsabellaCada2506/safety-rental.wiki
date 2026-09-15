@@ -4,7 +4,7 @@
 
 ### Team Identity: Safety Rental
 
-Safety Rental is the identity that represents our team and unifies the way we communicate the project. The name combines the main service provided by the platform—vehicle rental—with the principle that guides our work: safety. It gives the team a clear, professional, and memorable identity that can be consistently associated with our documentation, presentations, repository, project board, and application.
+Safety Rental is the identity that represents our team and unifies the way we communicate the project. The name combines the main service provided by the platform vehicle rental with the principle that guides our work: safety. It gives the team a clear, professional, and memorable identity that can be consistently associated with our documentation, presentations, repository, project board, and application.
 
 ### Team Presence
 
@@ -20,6 +20,11 @@ The Safety Rental logo combines the silhouette of a car with a protective shield
 
 > 
 <img width="273" height="271" alt="image" src="https://github.com/user-attachments/assets/e1376ea9-21e9-40f3-b952-8e15a651ad02" />
+
+### Other Image
+
+> 
+<img width="662" height="364" alt="image" src="https://github.com/user-attachments/assets/3035fd73-60e1-45b1-9866-25a630482622" />
 
 
 ---
