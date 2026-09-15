@@ -55,8 +55,7 @@ The system centralizes the vehicle offering by categories and physical locations
 
 ### Involved Actors
 
-- **Visitor:** This user browses the public section of the platform and is not registered in the system. The visitor can view the available locations and browse the general catalog.
-- **Customer:** A customer is a registered and authenticated user. The system stores the customer's personal information, such as driver's license and telephone number, among other information. The customer can check real-time vehicle availability, make reservations, and process a payment.
+- **Customer or Visitor:** A customer is a registered and authenticated user. The system stores the customer's personal information, such as driver's license and telephone number, among other information. The customer can check real-time vehicle availability, make reservations, and process a payment.
 - **Administrator:** This user profile has permission to access the control panel and manage the business. The administrator performs CRUD operations on resources such as vehicles, categories, and locations, and also manages reservation and payment statuses.
 
 ### Benefits of the Proposal
