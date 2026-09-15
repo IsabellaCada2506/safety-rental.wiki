@@ -68,6 +68,22 @@ For the business, this proposal integrates all information in one place, reduces
 
 > **<img width="1232" height="924" alt="image" src="https://github.com/user-attachments/assets/ac68958f-8346-4751-a435-e8e799165d40" />**
 
+Class Diagram – Safety Rental
+
+The class diagram represents the structuring of our Safety Rental page, an online store where you can find and rent the perfect car tailored to your needs.
+
+The Car class represents the vehicles available for rent and is related to Category to identify their features and classification. It also connects with Location to determine where each vehicle is located. In turn, there is the User class, which represents the specific customer and allows reservations of vehicles through the Reserve class. Each reservation links a user with a vehicle and can be associated with a payment through Payment.
+
+The relationships between these classes are as follows:
+
+The Location class and the Car class are related through a one-to-many link (1 : 0..*), since one location can contain several vehicles, while each vehicle belongs to a single location.
+
+The Category class is related to the Car class through a one-to-many link (1 : 0..*), since one category can be associated with several vehicles, while each vehicle belongs to a single category.
+
+The Car class is related to the Reserve class through a one-to-many link (1 : 0..*), since one vehicle can have multiple reservations over time, while each reservation corresponds to a single vehicle.
+
+The User class is related to the Reserve class through a one-to-many link (1 : 0..*), since one user can make multiple reservations, while each reservation belongs to a single user.
+
 ---
 
 ## 4. Architecture Diagram
