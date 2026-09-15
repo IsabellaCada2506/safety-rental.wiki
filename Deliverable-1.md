@@ -80,7 +80,6 @@ For the business, this proposal integrates all information in one place, reducin
 
 **<img width="1432" height="1124" alt="DiagramClass_Deliverable_1 drawio (3)" src="https://github.com/user-attachments/assets/14d6344e-14e2-4b42-9a60-0cc319b65c3d" />**
 
-Class Diagram – Safety Rental
 
 # Class Diagram Description
 
