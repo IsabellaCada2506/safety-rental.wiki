@@ -90,3 +90,16 @@ public function getMetrics(
 | 3 | Generation and download of PDF receipts   | `app/Services/ReceiptService.php`      |    38 |
 | 4 | Ranking of the three most rented vehicles | `app/Services/CarRankingService.php`   |    20 |
 | 5 | Reservation and payment metrics           | `app/Services/AdminMetricsService.php` |    33 |
+
+
+## Cars Management
+
+<img width="1919" height="878" alt="image" src="https://github.com/user-attachments/assets/eddb1d26-33db-4b82-9271-97ab01280191" />
+
+## Reservation Management
+
+<img width="1919" height="875" alt="image" src="https://github.com/user-attachments/assets/0e1e1c04-c2ca-4676-826a-a4f136f47c39" />
+
+### Catalog (Customer View)
+
+<img width="1907" height="878" alt="image" src="https://github.com/user-attachments/assets/cc791b6c-078d-4b85-b3e4-d04c4fb15b33" />
