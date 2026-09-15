@@ -39,30 +39,38 @@ The system centralizes the vehicle offering by categories and physical locations
 
 ### Project Scope (MVP)
 
-#### Included Features
+### Included Features
 
-- Correctly display the list, details, and filtering of cars classified by specifications such as model, brand, and passenger capacity, and associate them with their corresponding location.
-- Register and verify reservation requests for available vehicles and automatically calculate the cost according to the selected dates.
-- Provide registration and login with role separation between administrators and customers.
-- Provide an independent interface for administrators with permission to create, read, update, and delete resources.
-- Display the different available pickup or return locations with their corresponding location information.
+- Properly display the list, details, and filtering of cars classified by specifications (model, brand, and passenger capacity) and associated with their corresponding location.  
+- Registration and verification of reservation requests for available vehicles, as well as automatic cost calculation based on dates.  
+- Registration and login with role separation (Admin vs. Client).  
+- Independent interface for administrators with permissions for creation, reading, updating, and deletion of resources.  
+- Display the different available locations with their corresponding address data.  
 
-#### Features Outside the MVP Scope
+### Features Outside the MVP Scope
 
-- The MVP does not include a GPS tracking system or the automatic collection and transmission of data from remote locations.
-- It does not cover physical inspection management or damage control during the physical pickup or return of a vehicle because this project focuses on a simulated academic environment.
-- It does not integrate with production banking payment gateways. A controlled payment-processing simulation is used through the `Payment` model.
+- No GPS tracking system or automatic data collection and transmission from remote locations is included.  
+- Does not cover physical inspection management or damage control during vehicle delivery or return, since this project is focused on a simulated environment for academic purposes.  
+- Does not integrate connection with production banking payment gateways (a controlled simulation of payment processing is used through the Payment model).  
 
-### Involved Actors
+---
 
-- **Customer or Visitor:** A customer is a registered and authenticated user. The system stores the customer's personal information, such as driver's license and telephone number, among other information. The customer can check real-time vehicle availability, make reservations, and process a payment.
-- **Administrator:** This user profile has permission to access the control panel and manage the business. The administrator performs CRUD operations on resources such as vehicles, categories, and locations, and also manages reservation and payment statuses.
+## Involved Actors
 
-### Benefits of the Proposal
+### Client
+A registered and authenticated user in the system. Their personal information is recorded, such as driver’s license, phone number, among others. They have permission to check real-time vehicle availability, make reservations, and process payments.
 
-This proposal provides significant benefits to customers because it offers a centralized, intuitive, and permanently accessible channel for finding a vehicle suited to their immediate needs, trip, and budget. Customers receive transparent information about prices, specifications, and pickup locations, avoiding the possible delays of an in-person rental system.
+### Administrator
+This user profile has permission to access the control panel to manage the business. They perform CRUD actions on different resources such as vehicles, categories, and locations, as well as manage the status of reservations and payments.
 
-For the business, this proposal integrates all information in one place, reduces common operational errors, automates data synchronization and persistence, and provides administrative control for managing different organizational aspects such as reservations, charges, and location assignments.
+---
+
+## Proposal Benefit
+
+This proposal represents a significant benefit for clients, as it offers a centralized, intuitive, and accessible channel at all times to find the vehicle that will accompany them on their personalized trip according to their immediate needs, budget, etc. They will obtain transparent communication with prices, specifications, and pickup locations, avoiding possible delays of a face-to-face rental system.
+
+For the business, this proposal integrates all information in one place, reducing common operational errors, automating synchronization and data persistence, and providing administrative control to manage different aspects of the organization such as reservations, charges, and location assignments.
+
 
 ---
 
@@ -70,23 +78,62 @@ For the business, this proposal integrates all information in one place, reduces
 
 **Link:** [Safety Rental Class Diagram](https://drive.google.com/file/d/1UHXvidZjD7_D1TsfUVZEVOplUDiggSuX/view?usp=sharing)
 
-> **<img width="1232" height="924" alt="image" src="https://github.com/user-attachments/assets/ac68958f-8346-4751-a435-e8e799165d40" />**
+**<img width="1432" height="1124" alt="DiagramClass_Deliverable_1 drawio (3)" src="https://github.com/user-attachments/assets/14d6344e-14e2-4b42-9a60-0cc319b65c3d" />**
 
 Class Diagram – Safety Rental
 
-The class diagram represents the structuring of our Safety Rental page, an online store where you can find and rent the perfect car tailored to your needs.
+# Class Diagram Description
 
-The Car class represents the vehicles available for rent and is related to Category to identify their features and classification. It also connects with Location to determine where each vehicle is located. In turn, there is the User class, which represents the specific customer and allows reservations of vehicles through the Reserve class. Each reservation links a user with a vehicle and can be associated with a payment through Payment.
+The class diagram represents the static structure of Safety Rental, a web application focused on vehicle management and rental. The model is composed of the classes User, Car, Category, Location, Reservation, and Payment, which represent the main entities involved in the process of vehicle management, reservations, and payments.
 
-The relationships between these classes are as follows:
 
-The Location class and the Car class are related through a one-to-many link (1 : 0..*), since one location can contain several vehicles, while each vehicle belongs to a single location.
+## User Class
 
-The Category class is related to the Car class through a one-to-many link (1 : 0..*), since one category can be associated with several vehicles, while each vehicle belongs to a single category.
+The User class represents the system’s users, storing personal, contact, and driver’s license information. It also contains the attribute **role**, which allows differentiating the type of user and, therefore, the actions they can perform within the system.  
+A user can be associated with multiple reservations through the relationship with the **Reservation** class.
 
-The Car class is related to the Reserve class through a one-to-many link (1 : 0..*), since one vehicle can have multiple reservations over time, while each reservation corresponds to a single vehicle.
+## Car Class
 
-The User class is related to the Reserve class through a one-to-many link (1 : 0..*), since one user can make multiple reservations, while each reservation belongs to a single user.
+The Car class represents the vehicles available for rent and contains information such as license plate, color, SOAT, price, transit license, description, mileage, image, and status.  
+Each vehicle is associated with a location through **Location**, which determines where it is located, and with a category through **Category**, which classifies it according to characteristics such as model, brand, type, and capacity.  
+Additionally, a vehicle can be associated with multiple reservations over time.
+
+## Category Class
+
+The Category class allows organizing and classifying vehicles according to their characteristics.  
+A category contains information such as model, brand, type, passenger capacity, and luggage capacity, and can be associated with multiple vehicles.
+
+## Location Class
+
+The Location class represents the physical locations where vehicles are managed.  
+It contains information such as address, name, branch, phone number, and city.  
+A location can contain multiple vehicles, while each vehicle is associated with a single location.
+
+## Reservation Class
+
+The Reservation class represents the booking of a vehicle made by a user.  
+It contains information specific to the reservation, such as its code, status, start date, and end date.  
+It also maintains associations with **User**, **Car**, and **Payment**, allowing identification of who made the reservation, which vehicle was reserved, and the corresponding payment information.
+
+## Payment Class
+
+The Payment class represents the payment associated with a reservation.  
+It contains information such as code, amount, payment method, transaction code, status, and date, allowing the registration of information related to the transaction made for the reservation.
+
+
+## Class Operations
+
+The classes also contain operations represented by **getter()** and **setter()** methods, used to access and modify entity attributes, as well as other operations related to the management of different system resources.
+
+---
+
+## Relationships Between Classes
+
+- **Location ↔ Car**: One-to-many (1 : 0..*), since a location can contain zero or several vehicles, while each vehicle belongs to a single location.  
+- **Category ↔ Car**: One-to-many (1 : 0..*), since a category can be associated with zero or several vehicles, while each vehicle belongs to a single category.  
+- **User ↔ Reservation**: One-to-many (1 : 0..*), since a user can make zero or several reservations, while each reservation corresponds to a single user.  
+- **Car ↔ Reservation**: One-to-many (1 : 0..*), since a vehicle can have zero or several reservations over time, while each reservation corresponds to a single vehicle.  
+- **Reservation ↔ Payment**: One-to-one (1 : 1), since each reservation has a single associated payment, and each payment corresponds to a single reservation.
 
 ---
 
