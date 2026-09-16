@@ -144,7 +144,7 @@ The classes also contain operations represented by **getter()** and **setter()**
 
 # Architecture Diagram Description
 
-The architecture diagram represents the runtime structure of Safety Rental, a Laravel web application for vehicle consultation, reservations, and payments. The system follows the MVC pattern: the client sends HTTP requests, the server routes them through middleware to controllers, and controllers coordinate Blade views, Eloquent models, and access policies before returning HTML, CSS, JavaScript, or a PDF response.
+The architecture diagram represents the runtime structure of Safety Rental, a Laravel web application for vehicle consultation, reservations, and payments. The system follows the MVC pattern: the client sends HTTP requests, the server routes them through middleware to controllers, and controllers coordinate Blade views, Eloquent models, and access policies before returning HTML, CSS, JavaScript, or a PDF response. Controllers, views, and routes are grouped into three areas: authentication, customer (`User`), and administration (`Admin`).
 
 ## Client
 
@@ -152,7 +152,14 @@ The Client represents users accessing the application from a mobile or desktop b
 
 ## Auth and Middleware
 
-Incoming requests pass through authentication and authorization middleware (`auth`, `verified`, and admin role) before reaching the application routes. This layer restricts private and administrative actions to the appropriate type of user.
+Incoming requests pass through authentication and authorization middleware before reaching the application routes. The diagram includes `auth`, `verified`, `admin`, and `customer`.
+
+- `auth` requires an authenticated session.
+- `verified` requires a confirmed email address.
+- `admin` restricts access to the administrative panel.
+- `customer` restricts access to the customer area, so an administrator cannot use customer routes and a customer cannot use admin routes.
+
+This layer assigns each private action to the appropriate type of user.
 
 ## Routes
 
@@ -160,17 +167,10 @@ Incoming requests pass through authentication and authorization middleware (`aut
 
 ## Views
 
-The Views layer contains the Blade templates that make up the user interface, organized by application area:
+The Views layer contains the Blade templates that make up the user interface, grouped by application area:
 
-- **auth:** login, registration, email verification, and password recovery/reset.
-- **welcome:** public landing page.
-- **home:** authenticated customer home.
-- **profile:** view and edit the user profile.
-- **catalog:** vehicle catalog and details.
-- **location:** list and detail of branches.
-- **reservation:** list, create, and detail of reservations.
-- **payment:** customer payment form.
-- **receipt:** PDF receipt template.
+- **authentication:** login, registration, email verification, and password recovery/reset.
+- **user:** customer area, including welcome, home, profile, catalog, locations, reservations, payment, and the receipt PDF template.
 - **admin/dashboard:** administrative panel.
 - **layouts:** shared page structure.
 - **components:** reusable fragments such as the navbar and car image.
@@ -179,18 +179,10 @@ Controllers render these views; the views do not access the database directly.
 
 ## Controllers
 
-Controllers receive requests from the routes and orchestrate each use case:
+Controllers receive requests from the routes and orchestrate each use case. They are organized in the same three groups as the views:
 
-- **WelcomeController:** public welcome page.
-- **HomeController:** customer home.
-- **Auth\*Controller:** login, registration, and session management.
-- **ProfileController:** user profile.
-- **CatalogController:** vehicle catalog for customers.
-- **LocationController:** customer branch listing and detail.
-- **ReservationController:** reservation logic.
-- **PaymentController:** simulated payment for a reservation.
-- **ReceiptController:** PDF receipt download.
-- **LocaleController:** language switch (`en`/`es`).
+- **Authentication\*Controller:** login, registration, session management, email verification, and password recovery/reset.
+- **User\*Controller:** customer flow, including Welcome, Home, Profile, Catalog, Location, Reservation, Payment, Receipt, and Locale (language switch between `en` and `es`).
 - **Admin\*Controller:** administration of cars, categories, locations, reservations, payments, users, ranking, and metrics.
 
 ## Models
@@ -200,10 +192,6 @@ The Models layer represents the main domain entities: User, Car, Category, Locat
 ## Policies
 
 **PaymentPolicy** and **ReservationPolicy** define access rules for payments and reservations. Controllers use them so that only an authorized user (owner or administrator, according to each rule) can view, pay, cancel, refund, or download a receipt.
-
-## Service Providers
-
-**AppServiceProvider** runs during application boot and registers the bindings the application needs to operate (interfaces, services, and related components).
 
 ## Mail
 
@@ -216,8 +204,8 @@ Eloquent ORM translates model operations into SQL. MySQL stores the data. Domain
 ## Relationships Between Layers
 
 - **Client ↔ Server:** request/response over HTTP.
-- **Middleware ↔ Routes ↔ Controllers:** communication of the inbound request to the matching action.
-- **Controllers → Views:** controllers select and populate the templates returned to the client.
+- **Middleware ↔ Routes ↔ Controllers:** communication of the inbound request to the matching action, after `auth`, `verified`, `admin`, or `customer` rules are applied as required.
+- **Controllers → Views:** controllers select and populate the templates returned to the client (`authentication`, `user`, `admin`, `layouts`, and `components`).
 - **Controllers → Models:** controllers depend on Eloquent models for business data.
 - **Controllers → Policies:** controllers depend on policies to authorize sensitive actions.
 - **Models ↔ Eloquent ↔ MySQL ↔ Migrations:** persistence of the domain and evolution of the database schema.
