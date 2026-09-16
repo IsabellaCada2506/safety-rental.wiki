@@ -140,7 +140,7 @@ The classes also contain operations represented by **getter()** and **setter()**
 
 **Link:** [Safety Rental Architecture Diagram](https://drive.google.com/file/d/1JwfI6QBrMRdDBhDVkRV-badCFHV3zQsN/view?usp=sharing)
 
-> **<<img width="1600" height="1570" alt="image" src="https://github.com/user-attachments/assets/42dd2923-379c-4d00-b6b4-dca51c0589fc" />>**
+> **<<img width="1000" height="950" alt="image" src="https://github.com/user-attachments/assets/42dd2923-379c-4d00-b6b4-dca51c0589fc" />>**
 
 The client (mobile or desktop browser) sends HTTP requests to `routes/web.php`, which routes them to the `CarController` within the Controllers layer. The controller relies on the Views layer (Blade: `cars`, `layout`) to render the response and on the Models layer (Eloquent: `Car`) to retrieve or modify data. The models communicate with the MySQL database via the Eloquent ORM, the schema of which is defined by Migrations (`create_cars_table`). Red dotted arrows indicate dependencies between layers, black arrows indicate direct communication, and orange arrows represent the HTTP request/response cycle with the client. 
 
