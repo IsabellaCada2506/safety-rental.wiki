@@ -219,3 +219,6 @@ Eloquent ORM translates model operations into SQL. MySQL stores the data. Domain
 **Project Link:** [Safety Rental GitHub Project](https://github.com/users/IsabellaCada2506/projects/1)
 
 **GCP Link:** [Safety Rental](http://136.116.192.153/)
+
+**GCP Link:** [Safety Rental](https://34.42.174.16/)
+
