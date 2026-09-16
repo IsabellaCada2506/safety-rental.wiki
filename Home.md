@@ -5,10 +5,10 @@ The system centralizes vehicle listings by category and physical location, allow
 
 ### Team Members: 
 
-- Wendy Atehourtua: Developer
 - Isabella Cadavid: Architect
 - Isabella Ocampo: Developer
 - Alejandro Correa: Developer
+- Wendy Atehortua: Developer
 
 ### Project Content:
 
