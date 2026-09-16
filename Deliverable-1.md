@@ -138,13 +138,89 @@ The classes also contain operations represented by **getter()** and **setter()**
 
 ## 4. Architecture Diagram
 
-**Link:** [Safety Rental Architecture Diagram](https://drive.google.com/file/d/1JwfI6QBrMRdDBhDVkRV-badCFHV3zQsN/view?usp=sharing)
+**Link:** [Safety Rental Architecture Diagram](https://drive.google.com/file/d/1YUCX15pk_A1ceGdom3JN8KN3cbzfWGlg/view?usp=sharing)
 
-> **<<img width="1000" height="950" alt="image" src="https://github.com/user-attachments/assets/42dd2923-379c-4d00-b6b4-dca51c0589fc" />>**
+> **<<img width="800" height="750" alt="image" src="https://github.com/user-attachments/assets/42dd2923-379c-4d00-b6b4-dca51c0589fc" />>**
 
-The client (mobile or desktop browser) sends HTTP requests to `routes/web.php`, which routes them to the `CarController` within the Controllers layer. The controller relies on the Views layer (Blade: `cars`, `layout`) to render the response and on the Models layer (Eloquent: `Car`) to retrieve or modify data. The models communicate with the MySQL database via the Eloquent ORM, the schema of which is defined by Migrations (`create_cars_table`). Red dotted arrows indicate dependencies between layers, black arrows indicate direct communication, and orange arrows represent the HTTP request/response cycle with the client. 
+# Architecture Diagram Description
 
-The diagram uses `Car` as the reference model, but the same folder structure (Views/Controllers/Models/Migrations) applies to the other entities: `Reserve`, `Location`, `Payment`, `Category`, `State`, and `User`.
+The architecture diagram represents the runtime structure of Safety Rental, a Laravel web application for vehicle consultation, reservations, and payments. The system follows the MVC pattern: the client sends HTTP requests, the server routes them through middleware to controllers, and controllers coordinate Blade views, Eloquent models, and access policies before returning HTML, CSS, JavaScript, or a PDF response.
+
+## Client
+
+The Client represents users accessing the application from a mobile or desktop browser. Communication with the Laravel server uses the HTTP protocol: the client sends requests and receives responses containing views, styles, scripts, or downloadable documents.
+
+## Auth and Middleware
+
+Incoming requests pass through authentication and authorization middleware (`auth`, `verified`, and admin role) before reaching the application routes. This layer restricts private and administrative actions to the appropriate type of user.
+
+## Routes
+
+`routes/web.php` is the central routing file. It maps each URL and HTTP method to a controller action and defines the request/response path between the client and the rest of the server.
+
+## Views
+
+The Views layer contains the Blade templates that make up the user interface, organized by application area:
+
+- **auth:** login, registration, email verification, and password recovery/reset.
+- **welcome:** public landing page.
+- **home:** authenticated customer home.
+- **profile:** view and edit the user profile.
+- **catalog:** vehicle catalog and details.
+- **location:** list and detail of branches.
+- **reservation:** list, create, and detail of reservations.
+- **payment:** customer payment form.
+- **receipt:** PDF receipt template.
+- **admin/dashboard:** administrative panel.
+- **layouts:** shared page structure.
+- **components:** reusable fragments such as the navbar and car image.
+
+Controllers render these views; the views do not access the database directly.
+
+## Controllers
+
+Controllers receive requests from the routes and orchestrate each use case:
+
+- **WelcomeController:** public welcome page.
+- **HomeController:** customer home.
+- **Auth\*Controller:** login, registration, and session management.
+- **ProfileController:** user profile.
+- **CatalogController:** vehicle catalog for customers.
+- **LocationController:** customer branch listing and detail.
+- **ReservationController:** reservation logic.
+- **PaymentController:** simulated payment for a reservation.
+- **ReceiptController:** PDF receipt download.
+- **LocaleController:** language switch (`en`/`es`).
+- **Admin\*Controller:** administration of cars, categories, locations, reservations, payments, users, ranking, and metrics.
+
+## Models
+
+The Models layer represents the main domain entities: User, Car, Category, Location, Reservation, and Payment. Controllers depend on these Eloquent models to persist and retrieve data. Relationships among them (`belongsTo` / associated collections) describe how reservations connect users, vehicles, locations, categories, and payments.
+
+## Policies
+
+**PaymentPolicy** and **ReservationPolicy** define access rules for payments and reservations. Controllers use them so that only an authorized user (owner or administrator, according to each rule) can view, pay, cancel, refund, or download a receipt.
+
+## Service Providers
+
+**AppServiceProvider** runs during application boot and registers the bindings the application needs to operate (interfaces, services, and related components).
+
+## Mail
+
+The mail component, configured with the log driver in local environments, supports email verification related to the authentication flow.
+
+## Persistence
+
+Eloquent ORM translates model operations into SQL. MySQL stores the data. Domain migrations (`create_users_table`, `create_categories_table`, `create_cars_table`, `create_locations_table`, `create_reservations_table`, `create_payments_table`) define the tables that support those models.
+
+## Relationships Between Layers
+
+- **Client ↔ Server:** request/response over HTTP.
+- **Middleware ↔ Routes ↔ Controllers:** communication of the inbound request to the matching action.
+- **Controllers → Views:** controllers select and populate the templates returned to the client.
+- **Controllers → Models:** controllers depend on Eloquent models for business data.
+- **Controllers → Policies:** controllers depend on policies to authorize sensitive actions.
+- **Models ↔ Eloquent ↔ MySQL ↔ Migrations:** persistence of the domain and evolution of the database schema.
 
 ---
 
