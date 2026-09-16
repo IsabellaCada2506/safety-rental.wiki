@@ -138,9 +138,9 @@ The classes also contain operations represented by **getter()** and **setter()**
 
 ## 4. Architecture Diagram
 
-**Link:** [Safety Rental Architecture Diagram](https://drive.google.com/file/d/1YUCX15pk_A1ceGdom3JN8KN3cbzfWGlg/view?usp=sharing)
+**Link:** [Safety Rental Architecture Diagram](https://drive.google.com/file/d/1diMOgHk-R3BzAJrsO6uXJ5heWBM4akpv/view?usp=drive_link)
 
-> **<<img width="800" height="750" alt="image" src="https://github.com/user-attachments/assets/42dd2923-379c-4d00-b6b4-dca51c0589fc" />>**
+> **<<img width="800" height="750" alt="WhatsApp Image 2026-09-15 at 10 47 54 PM" src="https://github.com/user-attachments/assets/24e602fa-5a4c-46a6-ad12-f87531c236b6" />>**
 
 # Architecture Diagram Description
 
