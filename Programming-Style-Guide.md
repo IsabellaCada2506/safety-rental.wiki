@@ -90,6 +90,37 @@ Names must clearly communicate their purpose. Ambiguous abbreviations, context-f
 
 ---
 
+## 3. Services, REST APIs, and Containerization Architecture
+
+### 3.1 Laravel API Controllers: Structure and Naming
+- All API-oriented controllers must reside strictly in the `app/Http/Controllers/Api/*` directory.
+- The `Api` suffix must be explicitly added to every API controller class name (e.g., `ProductApiController`, `CarApiController`) to clearly separate them from conventional web controllers.
+
+### 3.2 Routing Design and Scope
+- All REST API routes and service endpoints must be registered exclusively in `routes/api.php` and adhere strictly to stateless communication.
+- **Strict Prohibition:** Business logic, query handling, or data transformations must never be placed inside route files. All routing files must merely delegate requests to their corresponding controllers.
+
+### 3.3 Data Transformation and Formatting (API Resources)
+- Raw Eloquent models must never be returned directly in API responses.
+- Developers must use **API Resources** (`JsonResource`) as dedicated transformers to define the exact JSON payload, filter out sensitive or internal model attributes, and format calculated attributes.
+- Use **Resource Collections** (`ResourceCollection`) whenever serving lists or paginated datasets requiring extra metadata alongside the collection.
+
+### 3.4 Decoupled Frontend/Backend Architecture (SPA)
+- In decoupled single-page application architectures (e.g., Vue.js), endpoint consumption must be centralized and encapsulated within dedicated service classes (`Service`).
+- Do not implement traditional OOP getters and setters inside the frontend client layer.
+
+### 3.5 System Architecture and Evolution
+- Design the application architecture to start as a well-structured monolith that can smoothly evolve into independent services or microservices (and conversely revert to a monolith) without needing a full system rewrite.
+- Every microservice must remain focused on a single business responsibility and guarantee autonomous deployment (avoiding release-coupling or cross-deployment dependencies with other services).
+
+### 3.6 Containerization and Data Persistence (Docker)
+- Design and manage all containerized environments under the principle of treating infrastructure as disposable and easily replaceable ("cattle, not pets").
+- Use lightweight, minimal base images (such as `alpine` or `slim` variants) to optimize image size, build times, and runtime performance.
+- **Data Persistence Rule:** Volatile or application-critical state (databases, user-uploaded files, cache directories) must never be stored inside the container's writable layer. Always bind this data to external Docker volumes or dedicated managed cloud storage services.
+
+---
+
+
 ## Compliance
 
 No personal preference, delivery urgency, or difference among team members authorizes an exception to this guide.
