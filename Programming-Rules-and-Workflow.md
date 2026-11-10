@@ -23,28 +23,6 @@
 * **Imports at the top.** Every `use` import statement must be grouped and placed at the top of the file (right after the header comment and the `namespace` line), never declared mid-file.
 * **No global variables.** Global variables are prohibited, because a variable defined in one place and used in another makes its origin impossible to trace. If global-like state is genuinely required, create a dedicated class responsible for holding and exposing that state.
 * **Instance naming.** Variables that hold an object instance must start with a lowercase letter and use `camelCase` (e.g. `$car = new Car();`, never `$Car`).
-* **No constructor property promotion.** Declaring attributes directly inside a constructor's parameter list (e.g. `public function __construct(private string $name) {}`) is prohibited. Attributes must be declared explicitly as class properties and assigned inside the constructor's body.
-* **Constructor placement.** The constructor must be declared immediately after the class's attribute declarations, before any other method.
-
-```php
-class Car
-{
-    private string $model;
-    private string $plate;
-
-    public function __construct(string $model, string $plate)
-    {
-        $this->model = $model;
-        $this->plate = $plate;
-    }
-
-    public function getModel(): string
-    {
-        return $this->model;
-    }
-}
-```
-
 * **Private attributes.** All class attributes must be declared `private`, except where Eloquent itself requires a different visibility (`$fillable`, `$hidden`, `casts()` — see Section 1.8).
 * **`user`, never `customer`.** The user entity, and every variable, table, route, or controller referring to it, must always be named `user` (`User`, `users`, `$user`). Renaming it to `customer`, `client`, or any other synonym is prohibited anywhere in the project.
 * **Open/Closed Principle.** Classes must be designed to be open for extension but closed for modification: prefer adding new code (subclasses, new methods) over editing code that already works and is in use elsewhere.
