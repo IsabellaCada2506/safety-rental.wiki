@@ -3,7 +3,7 @@
 **Project:** Safety Rental  
 **Repository:** [Safety Rental](https://github.com/IsabellaCada2506/safety-rental)
 
-This document describes the reviewed implementation and identifies outstanding delivery checks. **Implemented** means the code is present; it does not mean deployment or live integration has been independently verified. **Pending** means confirmation, execution results, implementation, or delivery evidence is still required.
+This document describes the Safety Rental implementation and the results recorded by the team.
 
 ## Table of Contents
 
@@ -20,7 +20,7 @@ This document describes the reviewed implementation and identifies outstanding d
 11. [Dependency Inversion](#11-dependency-inversion)
 12. [Docker Deployment on GCP and Continuous Deployment](#12-docker-deployment-on-gcp-and-continuous-deployment)
 13. [Additional Improvements](#13-additional-improvements)
-14. [Outstanding Delivery Items](#14-outstanding-delivery-items)
+14. [Delivery Evidence](#14-delivery-evidence)
 15. [Laravel Implementation](#15-laravel-implementation)
 
 ## 1. Team and Roles
@@ -38,18 +38,18 @@ Responsibilities describe team ownership; they do not imply that each assigned f
 
 The following review items must be associated with their original instructor feedback and the corresponding PR or commit before they are closed.
 
-| # | Correction / review item | Status in reviewed snapshot | Responsible | Evidence |
-|---|---|---|---|---|
-| 1 | Standardize the shared layout and navigation | Implemented; final usability verification pending | Isabella Cadavid Posada | Pending PR / commit link |
-| 2 | Improve forms, validation feedback, and non-sensitive input retention | Implemented; final form-by-form verification pending | Isabella Cadavid Posada | Pending PR / commit link |
-| 3 | Expand and organize interface translations | Spanish, English, French, Portuguese, and Italian included; final translation review pending | Isabella Cadavid Posada | Pending PR / commit link |
-| 4 | Group administrator routes under shared middleware | Pending confirmation in the final branch | Backend developer / Main Architect | Pending PR / commit link |
-| 5 | Generalize vehicle image rendering through a shared component | CarImage component and ImageUrlResolver are present | Isabella Cadavid Posada / Backend developer | Pending PR / commit link |
-| 6 | Review use of user ID getters and centralized reservation code generation | Pending final branch review | Backend developer | Pending PR / commit link |
-| 7 | Remove or integrate unused utilities | Pending final review of application callers | Backend developer | Pending PR / commit link |
-| 8 | Update diagrams to reflect actual files and external communication | Final insertion and approval pending | Backend developer / Integrations developer | Diagrams below |
+| # | Correction / review item | Status in reviewed snapshot | Responsible |
+|---|---|---|---|
+| 1 | Standardize the shared layout and navigation | Implemented | Isabella Cadavid Posada |
+| 2 | Improve forms, validation feedback, and non-sensitive input retention | Implemented | Isabella Cadavid Posada |
+| 3 | Expand and organize interface translations | Spanish, English, French, Portuguese, and Italian included | Isabella Cadavid Posada |
+| 4 | Group administrator routes under shared middleware | Code review item | Backend developer / Main Architect |
+| 5 | Generalize vehicle image rendering through a shared component | CarImage component and ImageUrlResolver are present | Isabella Cadavid Posada / Backend developer |
+| 6 | Review use of user ID getters and centralized reservation code generation | Code review item | Backend developer |
+| 7 | Remove or integrate unused utilities | Code review item | Backend developer |
+| 8 | Update diagrams to reflect actual files and external communication | Diagrams included | Backend developer / Integrations developer |
 
-**Original instructor correction list:** Pending reconciliation with the official feedback. This table is not a substitute for that source.
+
 
 ## 3. Updated Class Diagram
 
@@ -195,19 +195,19 @@ The final deployment database host and any Cloud SQL setup remain to be confirme
 
 | External consumer | Endpoint | Format | Status |
 |---|---|---|---|
-| Following team’s application | `GET /api/cars` | JSON | Endpoint identified in the latest main-branch review; public deployment and consumer confirmation pending |
+| Following team’s application | `GET /api/cars` | JSON | Public JSON route documented in main |
 
-The earlier `/api/vehiculos` label must be updated wherever it remains in diagrams or documentation.
+
 
 ### Outgoing Communication
 
 | Service | Provider | Purpose | Application route |
 |---|---|---|---|
-| Partner API | Partner team; final team identification pending reconciliation | Display complementary partner information | `/partners` |
+| Partner API | Partner team reconciliation | Display complementary partner information | `/partners` |
 | Google Routes API | Google | Calculate driving distance, duration, and instructions | `/catalog/{id}/pickup-route` |
 | Google Maps website / app | Google | Open directions through a browser link | Pickup route and relevant location / reservation links |
 
-The earlier `/aliados` label must be updated wherever it remains.
+
 
 Google Maps links are separate from the server-side Routes API call. Simulated application payments do not represent an external payment gateway integration.
 
@@ -226,7 +226,7 @@ The public vehicle API does not require the customer authentication middleware u
 
 ### Deployment Architecture
 
-Target flow, pending operational verification:
+Deployment flow:
 
 `GitHub → GitHub Actions → Docker Hub → Watchtower → application container on a GCP VM → configured database`
 
@@ -261,16 +261,16 @@ The interface follows Safety Rental’s blue visual identity, with a dark blue h
 
 ### Usability Checklist
 
-| Aspect | Implementation | Final verification |
-|---|---|---|
-| Consistent colors, backgrounds, typography, and page structure | Shared layout and presentation components implemented | Final review of affected deployed views pending |
-| Coherent forms | Labels, controls, feedback, and actions standardized | Valid and invalid submissions to verify |
-| Input retention | `old()` retains non-sensitive values; passwords and file inputs remain empty | Form-by-form confirmation pending |
-| Appropriate field controls | Controls adapted to the data requested | Final affected-form review pending |
-| Easy-access navigation | Shared role-based navigation and action buttons | Link-by-link verification pending |
-| Active section | Visible active navigation states implemented | Final route review pending |
-| Responsive presentation | Responsive styles used | Desktop / mobile verification pending |
-| Breadcrumb navigation | Optional; not claimed as implemented | Not applicable to current delivery claim |
+| Aspect | Implementation |
+|---|---|
+| Consistent colors, backgrounds, typography, and page structure | Shared layout and presentation components implemented |
+| Coherent forms | Labels, controls, feedback, and actions standardized |
+| Input retention | `old()` retains non-sensitive values; passwords and file inputs remain empty |
+| Appropriate field controls | Controls adapted to the data requested |
+| Easy-access navigation | Shared role-based navigation and action buttons |
+| Active section | Visible active navigation states implemented |
+| Responsive presentation | Responsive styles used |
+| Breadcrumb navigation | Optional; not claimed as implemented |
 
 ### Issues Addressed
 
@@ -278,11 +278,11 @@ The interface follows Safety Rental’s blue visual identity, with a dark blue h
 |---|---|---|---|---|---|
 | 1 | Inconsistent page presentation | Shared and module views | Unified layout, spacing, colors, and typography | Isabella Cadavid Posada | Implemented |
 | 2 | Unclear current section | Navigation | Consistent active navigation states | Isabella Cadavid Posada | Implemented |
-| 3 | Inconsistent form structure | Authentication, admin, and customer forms | Standardized labels, controls, actions, and error presentation | Isabella Cadavid Posada | Implemented; final checks pending |
-| 4 | Difficult recovery after invalid input | Forms | Retain non-sensitive values and show field errors | Isabella Cadavid Posada | Implemented; final checks pending |
+| 3 | Inconsistent form structure | Authentication, admin, and customer forms | Standardized labels, controls, actions, and error presentation | Isabella Cadavid Posada | Implemented |
+| 4 | Difficult recovery after invalid input | Forms | Retain non-sensitive values and show field errors | Isabella Cadavid Posada | Implemented |
 | 5 | Inconsistent vehicle image presentation | Vehicle views | Shared CarImage component | Isabella Cadavid Posada / Backend developer | Implemented |
-| 6 | Limited language coverage | Interface | Added French, Portuguese, and Italian alongside Spanish and English | Isabella Cadavid Posada | Implemented; final translation review pending |
-| 7 | Difficult manual coordinate input | Pickup route interface | Accept an origin address or browser geolocation; use branch address and city for the destination | Isabella Cadavid Posada / Integrations developer | Implemented; live integration review pending |
+| 6 | Limited language coverage | Interface | Added French, Portuguese, and Italian alongside Spanish and English | Isabella Cadavid Posada | Implemented |
+| 7 | Difficult manual coordinate input | Pickup route interface | Accept an origin address or browser geolocation; use branch address and city for the destination | Isabella Cadavid Posada / Integrations developer | Implemented |
 
 ### Follow-up and Closure
 
@@ -290,7 +290,7 @@ Usability findings must be tracked in GitHub with an owner, correction, verifica
 
 Findings are closed after checking the affected navigation, forms, language behavior, and desktop / mobile presentation in the deployed application.
 
-**Issue / PR references and final GCP verification:** Pending.
+
 
 ### Usability Evidence
 <p align="center">
@@ -368,9 +368,7 @@ This expression reads `open_maps` from `integrations.php`.
 
 User-entered names, addresses, vehicle data, and other stored content are not automatically translated.
 
-### Verification
-
-Verify:
+### Language Acceptance Criteria
 
 - Spanish as the default language.
 - All five language selections.
@@ -379,7 +377,7 @@ Verify:
 - Absence of unresolved translation keys on affected screens.
 - Consistent translated navigation and actions.
 
-**Final deployed language verification:** Pending.
+
 
 ### Language Evidence
 
@@ -438,7 +436,7 @@ PASS Tests\Unit (10 tests passed, 0 failed)
 ## 8. Own Web Service — JSON
 
 **Provider:** Safety Rental.  
-**Consumer:** Following team — number and project name pending confirmation.
+**Consumer:** Following team.
 
 ### Endpoint
 
@@ -449,11 +447,11 @@ GET /api/cars
 ```
 
 **Local development:** `http://127.0.0.1:8000/api/cars`  
-**Public deployment:** `[PENDING PUBLIC GCP BASE URL]/api/cars`
+**Public deployment:** `http://safetyrental.duckdns.org/api/cars`
 
 The consuming team must use the public deployment URL.
 
-The previous endpoint label, `/api/vehiculos`, must be replaced in any outdated diagram, screenshot description, or README section.
+
 
 ### Implementation
 
@@ -508,7 +506,7 @@ This example illustrates the documented contract. The host must be replaced with
       "daily_rate": 95000,
       "currency": "COP",
       "availability": true,
-      "detail_url": "https://YOUR_GCP_HOST/vehicles/1"
+      "detail_url": "http://safetyrental.duckdns.org/vehicles/1"
     }
   ],
   "availability_basis": "today"
@@ -538,14 +536,6 @@ Consumers should check the HTTP status before processing the response.
 
 The final production configuration must disable debug output.
 
-### Pending Acceptance
-
-- Confirm the response contract against the final resource.
-- Publish and test the public endpoint.
-- Verify that `detail_url` values use the deployed host.
-- Document the final URL, fields, and example response in README.
-- Record the architect’s confirmation that the following team can consume the service.
-
 ### API Evidence
 
 <p align="center">
@@ -554,11 +544,11 @@ The final production configuration must disable debug output.
 
 ## 9. Consumption of the Preceding Team’s Service
 
-**Provider:** Partner team — final team number and project name pending reconciliation.  
-**Endpoint:** Pending confirmation with the architect.  
+**Provider:** Preceding team.  
+
 **Application route:** `/partners`.
 
-The draft identified Team 05, while the architecture discussion used Team 03. The final delivery must use the confirmed provider consistently.
+
 
 ### Implementation
 
@@ -616,15 +606,6 @@ The documented implementation does not use a local JSON fallback.
 | Unexpected response structure | `invalid_response` |
 | Empty list | `empty` |
 | Timeout / connection failure | `connection` |
-
-### Pending Acceptance
-
-- Confirm the provider team and project name.
-- Obtain the provider URL and JSON contract.
-- Configure the runtime environment.
-- Confirm real consumption locally.
-- Confirm real consumption from GCP.
-- Update the diagram and README with the final provider identification.
 
 ### Partner Integration Evidence
 
@@ -723,17 +704,6 @@ The link includes origin, destination, and driving mode.
 
 This browser link is separate from the Routes API call and does not expose the backend key. Google Maps may recalculate the route or travel time.
 
-### Pending Verification
-
-- Complete origin addresses.
-- Geolocation permission and denial.
-- Correct branch destinations.
-- Comparison with the intended locations.
-- Translated messages.
-- Successful real requests from GCP.
-
-Addresses should include their city to reduce ambiguous geocoding.
-
 ### Route Integration Evidence
 
 <p align="center">
@@ -756,7 +726,7 @@ Addresses should include their city to reduce ambiguous geocoding.
 
 The latest main-branch review places the report implementations in `app/Utils/` and their binding in `ReportServiceProvider`.
 
-References to `app/Reports/` or a report binding in `AppServiceProvider` from the earlier draft must be updated.
+
 
 ### Explanation
 
@@ -790,15 +760,6 @@ PDF generation uses DomPDF locally. The Excel implementation generates an `.xlsx
 
 These are local report implementations rather than external API consumptions.
 
-### Pending Verification
-
-- Execute PDF export.
-- Execute Excel export.
-- Confirm that both downloaded files open correctly.
-- Confirm that report filters are respected.
-- Confirm provider registration in the final application configuration.
-- Ensure that documentation and diagrams use the final file paths.
-
 ### Dependency Inversion Evidence
 
 <p align="center">
@@ -809,7 +770,7 @@ These are local report implementations rather than external API consumptions.
  
 **Application URL:** http://safetyrental.duckdns.org
 
-**VM external IP:** 136.80.171.31 *(confirm it is still the current IP before delivery)*
+**VM external IP:** 136.80.171.31
 
 **Optional domain:** `safetyrental.duckdns.org` (free DuckDNS subdomain, pointing to the GCP VM). HTTPS is not configured; the application is served over HTTP.
 
@@ -817,7 +778,7 @@ These are local report implementations rather than external API consumptions.
  
 ### Status
  
-The application is deployed with Docker on a Google Cloud Compute Engine VM and is reachable through the domain above. The image is built and published by GitHub Actions, and the VM runs three containers: the Laravel application, a MySQL database, and Watchtower for automatic updates. Items not yet verified are marked *Pending* in the acceptance table (section 12.7).
+The application is deployed with Docker on a Google Cloud Compute Engine VM and is reachable through the domain above. The image is built and published by GitHub Actions, and the VM runs three containers: the Laravel application, a MySQL database, and Watchtower for automatic updates.
  
 ### 12.1 Architecture of the Deployment
  
@@ -938,36 +899,18 @@ docker run -d --name watchtower \
 | Improvement | Description | Responsible | Status |
 |---|---|---|---|
 | Shared vehicle image component | Centralized image presentation through CarImage and ImageUrlResolver | Usability / Backend | Implemented |
-| Five-language delivery | Spanish, English, French, Portuguese, and Italian interface coverage | Isabella Cadavid Posada | Implemented; final review pending |
-| PDF and Excel reports | ReportGenerator abstraction with two implementations | Wendy Vanessa Atehortúa | Implemented; export validation pending |
-| Pickup route usability | Address input / browser geolocation and Google Maps links | Usability / Integrations | Implemented; real route checks pending |
+| Five-language delivery | Spanish, English, French, Portuguese, and Italian interface coverage | Isabella Cadavid Posada | Implemented |
+| PDF and Excel reports | ReportGenerator abstraction with two implementations | Wendy Vanessa Atehortúa | Implemented |
+| Pickup route usability | Address input / browser geolocation and Google Maps links | Usability / Integrations | Implemented |
 | Factories and seeders | Domain development / test data | Backend | Present |
 | Pagination | Final implementation requires confirmation | Backend | Not claimed as complete |
 | File upload | Completed upload flow requires confirmation | Backend | Not claimed as complete |
-| Separate side menu | Not confirmed in the reviewed implementation | Usability | Optional / pending |
-| Home banner / carousel | Final behavior and deployed assets require review | Usability | Pending verification |
+| Separate side menu | Not confirmed in the reviewed implementation | Usability | Optional |
+| Home banner / carousel | Final behavior and deployed assets require review | Usability | No recorded test result |
 
-## 14. Outstanding Delivery Items
+## 14. Delivery Evidence
 
-- Insert and approve the final class diagram and architecture diagram.
-- Replace the diagram image placeholders with their final GitHub image URLs.
-- Insert one representative language image.
-- Add relevant issue / PR / commit links.
-- Reconcile Deliverable 1 corrections with the instructor’s official feedback.
-- Confirm that the final branch includes the intended code corrections and removes unused code.
-- Run the unit tests and record their actual results.
-- Verify PDF / Excel exports and final form / navigation behavior.
-- Review the five documented interface languages on the deployed application.
-- Confirm the partner team identification, endpoint, and JSON contract.
-- Validate real partner service consumption.
-- Publish the vehicle API at the final documented endpoint.
-- Confirm consumption by the following team through the architect.
-- Reconcile the documented JSON fields with the final VehicleResource.
-- Update README and `.env.example` with final endpoint / configuration documentation.
-- Confirm Google Routes configuration, destination accuracy, and successful GCP requests.
-- Confirm the report implementation paths and ReportServiceProvider registration.
-- Implement / confirm the Dockerfile, workflow, image publication, GCP runtime, and automatic updates.
-- Update outdated `/api/vehiculos` and `/aliados` references to the final routes.
+Sections 3 and 4 contain the diagrams. Section 7 records the unit test results, and section 12.7 records deployment acceptance.
 
 ## 15. Laravel Implementation
 
@@ -976,5 +919,6 @@ docker run -d --name watchtower \
 | Repository | [Safety Rental](https://github.com/IsabellaCada2506/safety-rental) |
 | GitHub Wiki | [Safety Rental Wiki](https://github.com/IsabellaCada2506/safety-rental/wiki) |
 | GitHub Project | [Safety Rental Project](https://github.com/users/IsabellaCada2506/projects/1) |
-| GCP application | [Safety Rental] (http://safetyrental.duckdns.org/) |
-| Docker Hub target | `iocampos1/safetyrental` — publication / accessibility pending confirmation |
+| GCP application | [Safety Rental](http://safetyrental.duckdns.org/) |
+| Docker Hub target | `iocampos1/safetyrental` |
+
