@@ -42,7 +42,7 @@ The following review items must be associated with their original instructor fee
 " />
 </p>
  
-**Editable diagram link:** [PENDING]
+**Editable diagram link:** (https://drive.google.com/file/d/1UHXvidZjD7_D1TsfUVZEVOplUDiggSuX/view?usp=sharing)
 
 ### Class Diagram Description
 
