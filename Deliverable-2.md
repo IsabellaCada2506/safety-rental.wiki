@@ -297,31 +297,31 @@ Findings are closed after checking the affected navigation, forms, language beha
 ### Usability Evidence
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 1" src="https://github.com/user-attachments/assets/da276705-aadf-4773-acdd-243175a0f206" />
+  <img width="900" alt="Safety Rental usability evidence 1" src="<img width="697" height="770" alt="image" src="https://github.com/user-attachments/assets/d41a3182-d4a8-486c-a829-73313258a7a0" />" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 2" src="https://github.com/user-attachments/assets/6ef84312-434d-4b74-9664-77beb7faaedd" />
+  <img width="900" alt="Safety Rental usability evidence 2" src="<img width="681" height="757" alt="image" src="https://github.com/user-attachments/assets/6c75c9f8-5b62-4380-a707-c668758fbc07" />" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 3" src="https://github.com/user-attachments/assets/766a8720-e7d0-4f8a-bb3f-b41fefc114f9" />
+  <img width="900" alt="Safety Rental usability evidence 3" src="<img width="1600" height="844" alt="image" src="https://github.com/user-attachments/assets/f980c02d-0cf1-4bb1-b23c-7c91942d7770" />" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 4" src="https://github.com/user-attachments/assets/a25967bc-b43d-4a3c-a894-9cabfbe8d727" />
+  <img width="900" alt="Safety Rental usability evidence 4" src="<img width="1469" height="801" alt="image" src="https://github.com/user-attachments/assets/11fb32a0-aca1-49b1-b268-29bb35a8794d" />" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 5" src="https://github.com/user-attachments/assets/3bff024a-3928-4909-bd33-78cca8aebbac" />
+  <img width="900" alt="Safety Rental usability evidence 5" src="<img width="1469" height="804" alt="image" src="https://github.com/user-attachments/assets/7f7a7e9a-5133-48d1-abf7-8c53b4e12a4d" />" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 6" src="https://github.com/user-attachments/assets/73e51482-22a5-4c4a-82ab-715e87cfa053" />
+  <img width="900" alt="Safety Rental usability evidence 6" src="<img width="1470" height="794" alt="image" src="https://github.com/user-attachments/assets/015c3e6f-15ae-4d2a-8ed7-620b4dbe90b9" />" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 7" src="https://github.com/user-attachments/assets/605ce891-78b8-4eeb-ba6a-a433a5ab41b2" />
+  <img width="900" alt="Safety Rental usability evidence 7" src="<img width="1470" height="791" alt="image" src="https://github.com/user-attachments/assets/1164a45e-a788-41e2-a78a-d6686078e981" />" />
 </p>
 
 ## 6. Internationalization
@@ -933,5 +933,3 @@ The final setup must confirm persistent uploads / storage, database connectivity
 | GitHub Project | [Safety Rental Project](https://github.com/users/IsabellaCada2506/projects/1) |
 | GCP application | [PENDING PUBLIC APPLICATION URL] |
 | Docker Hub target | `iocampos1/safetyrental` — publication / accessibility pending confirmation |
-| Class diagram | [PENDING FINAL LINK] |
-| Architecture diagram | [PENDING FINAL LINK] |
