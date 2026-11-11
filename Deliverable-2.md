@@ -54,9 +54,7 @@ The following review items must be associated with their original instructor fee
 ## 3. Updated Class Diagram
 
 *Diagram:* 
-<p align="center">
-  <img width="900" alt="Class Diagram" src="https://github.com/user-attachments/assets/9af11254-c641-44c6-8816-3f675fed1a2f" />
-</p>
+<img width="1432" height="1154" alt="DiagramClass_Deliverable_2" src="https://github.com/user-attachments/assets/3628b65b-e1e2-4d30-9328-01e64a7bc350" />
  
 *Editable diagram link:* (https://drive.google.com/file/d/1UHXvidZjD7_D1TsfUVZEVOplUDiggSuX/view?usp=sharing)
 
@@ -424,11 +422,12 @@ php artisan test --filter=ReservationCostTest
 
 ### Results
 
-**Actual execution summary:** [PENDING: paste the terminal result, including passed / failed tests.]
+<img width="1122" height="392" alt="image" src="https://github.com/user-attachments/assets/1d1088cf-4ebc-4288-b018-4662ee27b50d" />
 
-The files’ presence does not establish a successful execution.
-
-These tests do not confirm real external API consumption or GCP operation.
+PASS Tests\Unit (10 tests passed, 0 failed)
+- CarDeactivationTest: 4 passed
+- ReservationCostTest: 3 passed
+- ReservationOverlapTest: 3 passed
 
 ### Unit Test Evidence
 
