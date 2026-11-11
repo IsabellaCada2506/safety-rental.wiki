@@ -295,33 +295,32 @@ Findings are closed after checking the affected navigation, forms, language beha
 **Issue / PR references and final GCP verification:** Pending.
 
 ### Usability Evidence
-
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 1" src="<img width="697" height="770" alt="image" src="https://github.com/user-attachments/assets/d41a3182-d4a8-486c-a829-73313258a7a0" />" />
+  <img width="900" alt="Safety Rental usability evidence 1" src="https://github.com/user-attachments/assets/d41a3182-d4a8-486c-a829-73313258a7a0" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 2" src="<img width="681" height="757" alt="image" src="https://github.com/user-attachments/assets/6c75c9f8-5b62-4380-a707-c668758fbc07" />" />
+  <img width="900" alt="Safety Rental usability evidence 2" src="https://github.com/user-attachments/assets/6c75c9f8-5b62-4380-a707-c668758fbc07" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 3" src="<img width="1600" height="844" alt="image" src="https://github.com/user-attachments/assets/f980c02d-0cf1-4bb1-b23c-7c91942d7770" />" />
+  <img width="900" alt="Safety Rental usability evidence 3" src="https://github.com/user-attachments/assets/f980c02d-0cf1-4bb1-b23c-7c91942d7770" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 4" src="<img width="1469" height="801" alt="image" src="https://github.com/user-attachments/assets/11fb32a0-aca1-49b1-b268-29bb35a8794d" />" />
+  <img width="900" alt="Safety Rental usability evidence 4" src="https://github.com/user-attachments/assets/11fb32a0-aca1-49b1-b268-29bb35a8794d" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 5" src="<img width="1469" height="804" alt="image" src="https://github.com/user-attachments/assets/7f7a7e9a-5133-48d1-abf7-8c53b4e12a4d" />" />
+  <img width="900" alt="Safety Rental usability evidence 5" src="https://github.com/user-attachments/assets/7f7a7e9a-5133-48d1-abf7-8c53b4e12a4d" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 6" src="<img width="1470" height="794" alt="image" src="https://github.com/user-attachments/assets/015c3e6f-15ae-4d2a-8ed7-620b4dbe90b9" />" />
+  <img width="900" alt="Safety Rental usability evidence 6" src="https://github.com/user-attachments/assets/015c3e6f-15ae-4d2a-8ed7-620b4dbe90b9" />
 </p>
 
 <p align="center">
-  <img width="900" alt="Safety Rental usability evidence 7" src="<img width="1470" height="791" alt="image" src="https://github.com/user-attachments/assets/1164a45e-a788-41e2-a78a-d6686078e981" />" />
+  <img width="900" alt="Safety Rental usability evidence 7" src="https://github.com/user-attachments/assets/1164a45e-a788-41e2-a78a-d6686078e981" />
 </p>
 
 ## 6. Internationalization
