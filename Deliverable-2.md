@@ -976,5 +976,5 @@ docker run -d --name watchtower \
 | Repository | [Safety Rental](https://github.com/IsabellaCada2506/safety-rental) |
 | GitHub Wiki | [Safety Rental Wiki](https://github.com/IsabellaCada2506/safety-rental/wiki) |
 | GitHub Project | [Safety Rental Project](https://github.com/users/IsabellaCada2506/projects/1) |
-| GCP application | [PENDING PUBLIC] (http://safetyrental.duckdns.org/|
+| GCP application | [Safety Rental] (http://safetyrental.duckdns.org/) |
 | Docker Hub target | `iocampos1/safetyrental` — publication / accessibility pending confirmation |
