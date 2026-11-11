@@ -37,10 +37,9 @@ The following review items must be associated with their original instructor fee
 
 **Diagram:** 
 <p align="center">
-  <img width="900" alt="Class Diagram" src=" 
-<img width="3426" height="2292" alt="image" src="<img width="1432" height="1154" alt="image" src="https://github.com/user-attachments/assets/9af11254-c641-44c6-8816-3f675fed1a2f" />" />
-" />
+  <img width="900" alt="Class Diagram" src="https://github.com/user-attachments/assets/9af11254-c641-44c6-8816-3f675fed1a2f" />
 </p>
+
  
 **Editable diagram link:** (https://drive.google.com/file/d/1UHXvidZjD7_D1TsfUVZEVOplUDiggSuX/view?usp=sharing)
 
@@ -111,9 +110,7 @@ The updated diagram must include report dependency inversion, the public API con
 
 **Diagram:** 
 <p align="center">
-  <img width="900" alt="Architecture Diagram" src=" 
-<img width="3426" height="2292" alt="image" src="<img width="3426" height="2292" alt="image" src="https://github.com/user-attachments/assets/1957c099-7aee-401a-b022-ec3089d0a16c" />" />
-" />
+  <img width="900" alt="Architecture Diagram" src="https://github.com/user-attachments/assets/1957c099-7aee-401a-b022-ec3089d0a16c" />
 </p>
 
 **Editable diagram link:** (https://drive.google.com/file/d/10NUUbFncAU_KhqrVaQDBg2PGXhZM_7w8/view?usp=sharing)
