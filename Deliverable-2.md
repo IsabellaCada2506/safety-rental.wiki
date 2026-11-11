@@ -3,7 +3,25 @@
 **Project:** Safety Rental  
 **Repository:** [Safety Rental](https://github.com/IsabellaCada2506/safety-rental)
 
-This document describes the implementation reviewed in ZIP 3 and identifies outstanding delivery checks. **Implemented** means the code is present; it does not mean deployment or live integration has been independently verified. **Pending** means implementation, confirmation, execution results, or delivery evidence is still required.
+This document describes the reviewed implementation and identifies outstanding delivery checks. **Implemented** means the code is present; it does not mean deployment or live integration has been independently verified. **Pending** means confirmation, execution results, implementation, or delivery evidence is still required.
+
+## Table of Contents
+
+1. [Team and Roles](#1-team-and-roles)
+2. [Corrections from Deliverable 1](#2-corrections-from-deliverable-1)
+3. [Updated Class Diagram](#3-updated-class-diagram)
+4. [Updated Architecture Diagram](#4-updated-architecture-diagram)
+5. [Usability](#5-usability)
+6. [Internationalization](#6-internationalization)
+7. [Unit Tests](#7-unit-tests)
+8. [Own Web Service — JSON](#8-own-web-service--json)
+9. [Consumption of the Preceding Team’s Service](#9-consumption-of-the-preceding-teams-service)
+10. [Third-Party Service Consumption](#10-third-party-service-consumption)
+11. [Dependency Inversion](#11-dependency-inversion)
+12. [Docker Deployment on GCP and Continuous Deployment](#12-docker-deployment-on-gcp-and-continuous-deployment)
+13. [Additional Improvements](#13-additional-improvements)
+14. [Outstanding Delivery Items](#14-outstanding-delivery-items)
+15. [Laravel Implementation](#15-laravel-implementation)
 
 ## 1. Team and Roles
 
@@ -25,27 +43,28 @@ The following review items must be associated with their original instructor fee
 | 1 | Standardize the shared layout and navigation | Implemented; final usability verification pending | Isabella Cadavid Posada | Pending PR / commit link |
 | 2 | Improve forms, validation feedback, and non-sensitive input retention | Implemented; final form-by-form verification pending | Isabella Cadavid Posada | Pending PR / commit link |
 | 3 | Expand and organize interface translations | Spanish, English, French, Portuguese, and Italian included; final translation review pending | Isabella Cadavid Posada | Pending PR / commit link |
-| 4 | Group administrator routes under shared middleware | Pending confirmation in the final branch; the reviewed ZIP repeats middleware declarations | Backend developer / Main Architect | Pending PR / commit link |
+| 4 | Group administrator routes under shared middleware | Pending confirmation in the final branch | Backend developer / Main Architect | Pending PR / commit link |
 | 5 | Generalize vehicle image rendering through a shared component | CarImage component and ImageUrlResolver are present | Isabella Cadavid Posada / Backend developer | Pending PR / commit link |
 | 6 | Review use of user ID getters and centralized reservation code generation | Pending final branch review | Backend developer | Pending PR / commit link |
-| 7 | Remove or integrate unused utilities | Pending: ReservationCodeGenerator, ReservationPricingUtil, and LocationReferenceChecker have no active application callers in the reviewed ZIP | Backend developer | Pending PR / commit link |
-| 8 | Update diagrams to reflect actual files and external communication | Diagram preparation in progress; final insertion and approval pending | Backend developer / Integrations developer | Diagram spaces below |
+| 7 | Remove or integrate unused utilities | Pending final review of application callers | Backend developer | Pending PR / commit link |
+| 8 | Update diagrams to reflect actual files and external communication | Final insertion and approval pending | Backend developer / Integrations developer | Diagrams below |
 
 **Original instructor correction list:** Pending reconciliation with the official feedback. This table is not a substitute for that source.
 
 ## 3. Updated Class Diagram
 
-**Diagram:** 
+*Diagram:* 
 <p align="center">
   <img width="900" alt="Class Diagram" src="https://github.com/user-attachments/assets/9af11254-c641-44c6-8816-3f675fed1a2f" />
 </p>
-
  
-**Editable diagram link:** (https://drive.google.com/file/d/1UHXvidZjD7_D1TsfUVZEVOplUDiggSuX/view?usp=sharing)
+*Editable diagram link:* (https://drive.google.com/file/d/1UHXvidZjD7_D1TsfUVZEVOplUDiggSuX/view?usp=sharing)
 
 ### Class Diagram Description
 
-Safety Rental uses Eloquent domain models, MVC controllers, FormRequest validation, authorization policies, HTTP clients, reusable view components, and report generators selected through an interface.
+The class diagram presents the six main domain entities: **User, Reservation, Car, Location, Category, and Payment**.
+
+Each class contains its attributes and operations. Associations include multiplicities and the object references required to navigate between related entities.
 
 ### Models
 
@@ -58,6 +77,29 @@ Safety Rental uses Eloquent domain models, MVC controllers, FormRequest validati
 | Reservation | `app/Models/Reservation.php` | Reservation dates, state, code, customer, vehicle, branch, and payment relationships |
 | Payment | `app/Models/Payment.php` | Simulated payment records associated with reservations |
 
+### Main Relationships
+
+| Relationship | Multiplicity | Description |
+|---|---|---|
+| User — Reservation | `1` — `0..*` | A user can have multiple reservations; each reservation belongs to one user |
+| Car — Reservation | `1` — `0..*` | A car can appear in multiple reservations; each reservation refers to one car |
+| Location — Reservation | `1` — `0..*` | A branch can have multiple reservations; each reservation belongs to one branch |
+| Location — Car | `1` — `0..*` | A branch can contain multiple cars; each car belongs to one branch |
+| Category — Car | `1` — `0..*` | A category can classify multiple cars; each car belongs to one category |
+| Reservation — Payment | `1` — `0..*` | A reservation can contain multiple payment records; each payment belongs to one reservation |
+
+The final diagram and database relationships must agree with the final implementation.
+
+### Navigation Between Entities
+
+The object relationships support navigation such as:
+
+- Payment → Reservation → User: identify the customer associated with a payment.
+- Payment → Reservation → Car → Category: identify the category and make of the rented vehicle.
+- Location → Reservation → User: identify customers with reservations at a branch.
+- User → Reservation → Payment: retrieve the payments associated with a user’s reservations.
+- Category → Car → Reservation: retrieve reservations for vehicles in a category.
+
 ### Controllers
 
 | Directory | Classes |
@@ -67,7 +109,7 @@ Safety Rental uses Eloquent domain models, MVC controllers, FormRequest validati
 | `app/Http/Controllers/Authentication/` | ForgotPasswordController, LoginController, RegisterController, ResetPasswordController, VerificationController |
 | `app/Http/Controllers/Api/` | VehicleApiController |
 
-Controllers use FormRequest classes from `app/Http/Requests/Authentication/`, `Admin/`, and `User/` where those actions require validated input.
+Controllers use FormRequest classes from `app/Http/Requests/Authentication/`, `app/Http/Requests/Admin/`, and `app/Http/Requests/User/` when their actions require validated input.
 
 ### Integration and Presentation Classes
 
@@ -87,37 +129,24 @@ There is no custom `app/Services/` layer in this implementation. External API co
 
 `app/Interfaces/ReportGenerator.php` defines the report generation contract.
 
-- `app/Reports/PdfReportGenerator.php` implements ReportGenerator.
-- `app/Reports/ExcelReportGenerator.php` implements ReportGenerator.
-- `app/Providers/AppServiceProvider.php` selects the implementation.
+The latest main-branch review identified the report implementations in `app/Utils/` and their registration in `ReportServiceProvider`. These locations must also appear consistently in the architecture diagram and the dependency inversion section.
 
-### Main Relationships
-
-- User has many reservations; Reservation belongs to User.
-- Category has many cars; Car belongs to Category.
-- Location has many cars and reservations; Car and Reservation belong to Location.
-- Car has many reservations; Reservation belongs to Car.
-- Reservation exposes both a selected payment relationship and a payments collection; Payment belongs to Reservation. The diagram must reflect the existing `payment_id` and `reservation_id` schema accurately.
-- Report generators implement ReportGenerator.
-- Admin ReservationController depends on ReportGenerator rather than constructing a concrete report generator.
-- Integration controllers use their corresponding HTTP clients.
-
-### Updates Represented in Version 2
-
-The updated diagram must include report dependency inversion, the public API controller and resource, both HTTP clients, their controllers and validation, policies, and shared image presentation. Unused utilities must not be represented as active dependencies.
+The domain class diagram focuses on the six business entities. Controllers, HTTP clients, resources, providers, and report dependencies are explained in the architecture diagram.
 
 ## 4. Updated Architecture Diagram
 
-**Diagram:** 
+*Diagram:* 
 <p align="center">
   <img width="900" alt="Architecture Diagram" src="https://github.com/user-attachments/assets/1957c099-7aee-401a-b022-ec3089d0a16c" />
 </p>
 
-**Editable diagram link:** (https://drive.google.com/file/d/10NUUbFncAU_KhqrVaQDBg2PGXhZM_7w8/view?usp=sharing)
+*Editable diagram link:* (https://drive.google.com/file/d/10NUUbFncAU_KhqrVaQDBg2PGXhZM_7w8/view?usp=sharing)
 
 ### Architecture Description
 
-Safety Rental is a Laravel application using MVC, Blade views, Eloquent persistence, FormRequest validation, policies, and server-side HTTP clients. The architecture distinguishes browser interaction, application execution, persistence, incoming API requests, and outgoing API consumption.
+Safety Rental is a Laravel application using MVC, Blade views, Eloquent persistence, FormRequest validation, policies, and server-side HTTP clients.
+
+The architecture distinguishes browser interaction, application execution, persistence, incoming API requests, and outgoing API consumption. Files are grouped by their project directories to keep the diagram compact while preserving their locations.
 
 ### Layers and Paths
 
@@ -134,32 +163,53 @@ Safety Rental is a Laravel application using MVC, Blade views, Eloquent persiste
 | Policies | `app/Policies/` | Apply resource access rules |
 | HTTP clients | `app/Http/Clients/` | Consume external JSON APIs and handle integration failures |
 | JSON transformation | `app/Http/Resources/` | Define outgoing vehicle JSON fields |
-| Reports / bindings | `app/Interfaces/`, `app/Reports/`, `app/Providers/` | Select PDF or Excel report implementations |
+| Report contract | `app/Interfaces/` | Define the report generation abstraction |
+| Report implementations | `app/Utils/` | Generate reports using the selected implementation |
+| Dependency registration | `app/Providers/` | Register bindings used by Laravel’s service container |
 | Static assets | `public/css/`, `public/js/`, `public/images/` | Serve browser assets from the server |
 | Translation | `lang/{locale}/`, `config/localization.php` | Resolve interface language and translated text |
 | Database setup | `database/migrations/`, `database/seeders/`, `database/factories/` | Manage schema and development / test data |
 
-The browser downloads static assets; the project's `public/` folder remains on the server.
+The browser downloads static assets; the project’s `public/` folder remains on the server.
+
+### Diagram Legend
+
+| Symbol | Meaning |
+|---|---|
+| Actor / browser | User or external application interacting with Safety Rental |
+| Folder | Project directory grouping related files |
+| File with a folded corner | Individual project file |
+| Class rectangle | Domain model or application class |
+| Database cylinder | Relational database |
+| External system rectangle | API or service outside Safety Rental |
+| Directed connection | Request, response, or dependency according to its label |
+| Plain association line | Relationship between domain entities |
 
 ### Persistence
 
-Eloquent models use the configured relational database connection. The project targets MySQL / MariaDB. Migrations define the schema and later changes; seeders and factories provide initial or test data.
+Eloquent models use the configured relational database connection. The project targets MySQL / MariaDB.
 
-The final deployment database host and any Cloud SQL setup remain to be confirmed. They are not treated as verified deployment facts.
+Migrations define the schema and later changes. Seeders and factories provide initial or test data.
+
+The final deployment database host and any Cloud SQL setup remain to be confirmed.
 
 ### Incoming Communication
 
 | External consumer | Endpoint | Format | Status |
 |---|---|---|---|
-| Following team's application | `GET /api/vehiculos` | JSON | Endpoint implemented; public deployment and consumer confirmation pending |
+| Following team’s application | `GET /api/cars` | JSON | Endpoint identified in the latest main-branch review; public deployment and consumer confirmation pending |
+
+The earlier `/api/vehiculos` label must be updated wherever it remains in diagrams or documentation.
 
 ### Outgoing Communication
 
 | Service | Provider | Purpose | Application route |
 |---|---|---|---|
-| Partner API | Team 05 | Display complementary partner information | `/aliados` |
+| Partner API | Partner team; final team identification pending reconciliation | Display complementary partner information | `/partners` |
 | Google Routes API | Google | Calculate driving distance, duration, and instructions | `/catalog/{id}/pickup-route` |
 | Google Maps website / app | Google | Open directions through a browser link | Pickup route and relevant location / reservation links |
+
+The earlier `/aliados` label must be updated wherever it remains.
 
 Google Maps links are separate from the server-side Routes API call. Simulated application payments do not represent an external payment gateway integration.
 
@@ -170,8 +220,9 @@ Google Maps links are separate from the server-side Routes API call. Simulated a
 3. FormRequest validation runs for actions that declare a FormRequest.
 4. The controller uses models, policies, HTTP clients, or report interfaces as needed.
 5. Blade renders HTML, or the controller returns JSON, a redirect, or a download.
-6. Eloquent communicates with the database through its configured driver; database traffic is not HTTP.
+6. Eloquent communicates with the database through its configured driver.
 7. HTTP clients send outbound requests to the partner API and Google Routes.
+8. Laravel sends the resulting response to the browser or external consumer.
 
 The public vehicle API does not require the customer authentication middleware used by the route planner.
 
@@ -181,19 +232,26 @@ Target flow, pending operational verification:
 
 `GitHub → GitHub Actions → Docker Hub → Watchtower → application container on a GCP VM → configured database`
 
-The diagram must include a legend for actors, files, folders, layers, databases, external systems, communication, dependencies, HTTP requests / responses, and model relationships.
-
 ## 5. Usability
 
 **Usability Architect:** Isabella Cadavid Posada  
-**GitHub Project:** https://github.com/users/IsabellaCada2506/projects/1  
+**GitHub Project:** [Safety Rental Project](https://github.com/users/IsabellaCada2506/projects/1)  
 **User stories:** US-19, US-20, US-21, and US-22.
 
 ### Scope and Implementation
 
 Usability work standardizes the shared layout, navigation, visual presentation, form structure, validation feedback, non-sensitive input retention, and language selection across the affected customer and administrator screens.
 
-The interface follows Safety Rental's blue visual identity, with a dark blue header and footer, consistent typography, spacing, cards, tables, buttons, and active navigation states.
+The interface follows Safety Rental’s blue visual identity, with a dark blue header and footer, consistent typography, spacing, cards, tables, buttons, and active navigation states.
+
+### User Stories
+
+| User story | Scope |
+|---|---|
+| US-19 — Usability audit and closing | Identify usability findings, assign corrections, and verify closure |
+| US-20 — Unified layout and consistent navigation | Apply a shared layout and coherent navigation |
+| US-21 — Clear forms and input retention | Improve field labels, validation feedback, and recovery after invalid submissions |
+| US-22 — Multilingual support | Provide a shared language selector and translated interface content |
 
 ### Shared Files
 
@@ -230,23 +288,41 @@ The interface follows Safety Rental's blue visual identity, with a dark blue hea
 
 ### Follow-up and Closure
 
-Usability findings must be tracked in GitHub with an owner, correction, verification result, and issue / PR reference. Close findings after checking the affected navigation, forms, language behavior, and desktop / mobile presentation in the deployed application.
+Usability findings must be tracked in GitHub with an owner, correction, verification result, and issue / PR reference.
+
+Findings are closed after checking the affected navigation, forms, language behavior, and desktop / mobile presentation in the deployed application.
 
 **Issue / PR references and final GCP verification:** Pending.
 
-<img width="685" height="626" alt="image" src="https://github.com/user-attachments/assets/da276705-aadf-4773-acdd-243175a0f206" />
+### Usability Evidence
 
-<img width="1412" height="845" alt="image" src="https://github.com/user-attachments/assets/6ef84312-434d-4b74-9664-77beb7faaedd" />
+<p align="center">
+  <img width="900" alt="Safety Rental usability evidence 1" src="https://github.com/user-attachments/assets/da276705-aadf-4773-acdd-243175a0f206" />
+</p>
 
-<img width="769" height="499" alt="image" src="https://github.com/user-attachments/assets/766a8720-e7d0-4f8a-bb3f-b41fefc114f9" />
+<p align="center">
+  <img width="900" alt="Safety Rental usability evidence 2" src="https://github.com/user-attachments/assets/6ef84312-434d-4b74-9664-77beb7faaedd" />
+</p>
 
-<img width="582" height="620" alt="image" src="https://github.com/user-attachments/assets/a25967bc-b43d-4a3c-a894-9cabfbe8d727" />
+<p align="center">
+  <img width="900" alt="Safety Rental usability evidence 3" src="https://github.com/user-attachments/assets/766a8720-e7d0-4f8a-bb3f-b41fefc114f9" />
+</p>
 
-<img width="1344" height="835" alt="image" src="https://github.com/user-attachments/assets/3bff024a-3928-4909-bd33-78cca8aebbac" />
+<p align="center">
+  <img width="900" alt="Safety Rental usability evidence 4" src="https://github.com/user-attachments/assets/a25967bc-b43d-4a3c-a894-9cabfbe8d727" />
+</p>
 
-<img width="674" height="491" alt="image" src="https://github.com/user-attachments/assets/73e51482-22a5-4c4a-82ab-715e87cfa053" />
+<p align="center">
+  <img width="900" alt="Safety Rental usability evidence 5" src="https://github.com/user-attachments/assets/3bff024a-3928-4909-bd33-78cca8aebbac" />
+</p>
 
-<img width="190" height="593" alt="image" src="https://github.com/user-attachments/assets/605ce891-78b8-4eeb-ba6a-a433a5ab41b2" />
+<p align="center">
+  <img width="900" alt="Safety Rental usability evidence 6" src="https://github.com/user-attachments/assets/73e51482-22a5-4c4a-82ab-715e87cfa053" />
+</p>
+
+<p align="center">
+  <img width="900" alt="Safety Rental usability evidence 7" src="https://github.com/user-attachments/assets/605ce891-78b8-4eeb-ba6a-a433a5ab41b2" />
+</p>
 
 ## 6. Internationalization
 
@@ -262,7 +338,9 @@ Usability findings must be tracked in GitHub with an owner, correction, verifica
 | Portuguese | `pt` | `lang/pt/` |
 | Italian | `it` | `lang/it/` |
 
-Spanish is the default language. French, Portuguese, and Italian extend the existing Spanish / English interface. Other locale entries present in configuration are outside this five-language delivery claim and require a separate completeness review.
+Spanish is the default language. French, Portuguese, and Italian extend the existing Spanish / English interface.
+
+Other locale entries present in configuration are outside this five-language delivery claim and require a separate completeness review.
 
 ### Selection and Persistence
 
@@ -273,37 +351,50 @@ Spanish is the default language. French, Portuguese, and Italian extend the exis
 | Locale middleware | `app/Http/Middleware/SetLocale.php` |
 | Supported locale configuration | `config/localization.php` |
 
-The selected language is checked against configuration, stored in the session, and applied by SetLocale on subsequent web requests. Selection persists while the session remains available.
+The selected language is checked against configuration, stored in the session, and applied by SetLocale on subsequent web requests.
+
+Selection persists while the session remains available.
 
 ### Translation Approach
 
-The affected interfaces use Laravel translation helpers such as `__()` and `@lang`. Module language files contain navigation labels, headings, form labels, instructions, actions, and status messages. Integration text uses `integrations.php` and `pickup.php`.
+The affected interfaces use Laravel translation helpers such as `__()` and `@lang`.
 
-A translation key must match its file: `__('integrations.open_maps')` reads `open_maps` from `integrations.php`. User-entered names, addresses, vehicle data, and other stored content are not automatically translated.
+Module language files contain navigation labels, headings, form labels, instructions, actions, and status messages. Integration text uses `integrations.php` and `pickup.php`.
+
+A translation key must match its file. For example:
+
+```php
+__('integrations.open_maps')
+```
+
+This expression reads `open_maps` from `integrations.php`.
+
+User-entered names, addresses, vehicle data, and other stored content are not automatically translated.
 
 ### Verification
 
-Verify the default language, all five selections, persistence after navigation, form error messages, and the absence of unresolved translation keys on affected screens. A complete final scan is still required before claiming that every interface string has been translated.
+Verify:
+
+- Spanish as the default language.
+- All five language selections.
+- Persistence after navigation.
+- Translated form error messages.
+- Absence of unresolved translation keys on affected screens.
+- Consistent translated navigation and actions.
 
 **Final deployed language verification:** Pending.
 
-<img width="1337" height="842" alt="image" src="https://github.com/user-attachments/assets/b6fa3a0c-23d8-46bb-85fa-91aac64eb110" />
+### Language Evidence
 
-<img width="1328" height="834" alt="image" src="https://github.com/user-attachments/assets/5ba70ada-f975-44e6-a606-7f4518fdc1dc" />
-
-<img width="1352" height="843" alt="image" src="https://github.com/user-attachments/assets/7a3a68e3-0b27-4d5c-8125-205859e1583c" />
-
-<img width="1322" height="841" alt="image" src="https://github.com/user-attachments/assets/7730f4c1-5ccb-453a-a0f8-458f2eddb010" />
-
-<img width="1348" height="847" alt="image" src="https://github.com/user-attachments/assets/d2abd935-bf45-4059-a291-b4ba6b96b05a" />
-
-<img width="1370" height="845" alt="image" src="https://github.com/user-attachments/assets/ea71e171-80b4-4dd2-b516-906741cc8080" />
-
-<img width="1327" height="848" alt="image" src="https://github.com/user-attachments/assets/207ea18e-1dca-4662-af9e-28b087f57eb6" />
+<p align="center">
+  <img width="900" alt="Safety Rental language selector and translated interface" src="
+<img width="1600" height="849" alt="image" src="https://github.com/user-attachments/assets/fac62e83-3086-4c7f-a1f3-3c3dca35f71b" />
+" />
+</p>
 
 ## 7. Unit Tests
 
-The reviewed ZIP contains four unit test classes with 14 test methods.
+The reviewed snapshot contains four unit test classes with 14 test methods.
 
 | Test class | File | Cases | Coverage |
 |---|---|---:|---|
@@ -312,40 +403,59 @@ The reviewed ZIP contains four unit test classes with 14 test methods.
 | ReservationOverlapTest | `tests/Unit/ReservationOverlapTest.php` | 3 | Overlapping dates, non-overlapping dates, and empty collections |
 | ReservationStateTest | `tests/Unit/ReservationStateTest.php` | 4 | Initial state, cancellation eligibility, and state changes |
 
+### Execution
+
 Run from the project root:
 
 ```bash
 php artisan test
+```
+
+Run only unit tests:
+
+```bash
 php artisan test --testsuite=Unit
 ```
 
-For a specific class:
+Run a specific class:
 
 ```bash
 php artisan test --filter=ReservationCostTest
 ```
 
+### Results
+
 **Actual execution summary:** [PENDING: paste the terminal result, including passed / failed tests.]
 
-The files' presence does not establish a successful execution. These tests do not confirm real external API consumption or GCP operation.
+The files’ presence does not establish a successful execution.
 
-<img width="722" height="607" alt="image" src="https://github.com/user-attachments/assets/1bd22551-e1c2-4d93-9f7f-1ab70fa47ef5" />
+These tests do not confirm real external API consumption or GCP operation.
 
-## 8. Own Web Service (JSON)
+### Unit Test Evidence
+
+<p align="center">
+  <img width="900" alt="Safety Rental unit test execution evidence" src="https://github.com/user-attachments/assets/1bd22551-e1c2-4d93-9f7f-1ab70fa47ef5" />
+</p>
+
+## 8. Own Web Service — JSON
 
 **Provider:** Safety Rental.  
 **Consumer:** Following team — number and project name pending confirmation.
 
 ### Endpoint
 
+The latest main-branch review identified:
+
 ```http
-GET /api/vehiculos
+GET /api/cars
 ```
 
-Local development: `http://127.0.0.1:8000/api/vehiculos`  
-Public deployment: `[PENDING PUBLIC GCP BASE URL]/api/vehiculos`
+**Local development:** `http://127.0.0.1:8000/api/cars`  
+**Public deployment:** `[PENDING PUBLIC GCP BASE URL]/api/cars`
 
-The consuming team must use the public deployment URL, not localhost.
+The consuming team must use the public deployment URL.
+
+The previous endpoint label, `/api/vehiculos`, must be replaced in any outdated diagram, screenshot description, or README section.
 
 ### Implementation
 
@@ -360,7 +470,9 @@ The consuming team must use the public deployment URL, not localhost.
 | Detail controller | `app/Http/Controllers/User/VehicleController.php` |
 | Detail view | `resources/views/user/vehicle/show.blade.php` |
 
-### Fields
+### Documented Response Fields
+
+The following contract comes from the attached delivery draft. Its exact field names must be reconciled with the final `VehicleResource` before publishing the API documentation.
 
 | Field | Type | Description |
 |---|---|---|
@@ -380,7 +492,7 @@ The consuming team must use the public deployment URL, not localhost.
 
 ### Example Response
 
-The host below is illustrative and must be replaced with the deployed host.
+This example illustrates the documented contract. The host must be replaced with the deployed host.
 
 ```json
 {
@@ -407,25 +519,50 @@ The host below is illustrative and must be replaced with the deployed host.
 
 ### Availability and Errors
 
-The controller uses `Car::availableForPublicFeed()`. Availability refers to today, not arbitrary future booking dates. When no vehicles match, the response is:
+The documented availability logic uses:
 
-```json
-{"data": [], "availability_basis": "today"}
+```php
+Car::availableForPublicFeed()
 ```
 
-Unexpected errors use Laravel exception handling; the reviewed controller does not define a custom JSON error envelope. Consumers should check HTTP status. Production must disable debug output.
+Availability refers to today rather than arbitrary future booking dates.
+
+When no vehicles match, the documented response is:
+
+```json
+{
+  "data": [],
+  "availability_basis": "today"
+}
+```
+
+Consumers should check the HTTP status before processing the response.
+
+The final production configuration must disable debug output.
 
 ### Pending Acceptance
 
-Publish and test the public endpoint, verify public `detail_url` values, document the final URL / fields / sample in README, and record the architect's confirmation that the following team can consume it.
+- Confirm the response contract against the final resource.
+- Publish and test the public endpoint.
+- Verify that `detail_url` values use the deployed host.
+- Document the final URL, fields, and example response in README.
+- Record the architect’s confirmation that the following team can consume the service.
 
-<img width="943" height="235" alt="image" src="https://github.com/user-attachments/assets/f15c1aed-b278-4041-8509-181507817d4b" />
+### API Evidence
 
-## 9. Consumption of the Preceding Team's Service
+<p align="center">
+  <img width="900" alt="Safety Rental public vehicle API response evidence" src="https://github.com/user-attachments/assets/f15c1aed-b278-4041-8509-181507817d4b" />
+</p>
 
-**Provider:** Team 05 — project name pending.  
+## 9. Consumption of the Preceding Team’s Service
+
+**Provider:** Partner team — final team number and project name pending reconciliation.  
 **Endpoint:** Pending confirmation with the architect.  
-**Application route:** `/aliados`.
+**Application route:** `/partners`.
+
+The draft identified Team 05, while the architecture discussion used Team 03. The final delivery must use the confirmed provider consistently.
+
+### Implementation
 
 | Component | File |
 |---|---|
@@ -443,13 +580,36 @@ PARTNER_API_URL=
 PARTNER_API_ITEMS_PATH=data
 ```
 
-For a response shaped as `{"data": [...]}`, the item path is `data`. If the provider returns a list directly at the JSON root, the path is empty. The actual value must follow the confirmed provider contract.
+For a response shaped as:
+
+```json
+{
+  "data": []
+}
+```
+
+The item path is:
+
+```dotenv
+PARTNER_API_ITEMS_PATH=data
+```
+
+If the provider returns a list directly at the JSON root, the path is empty.
+
+The actual configuration must follow the confirmed provider contract.
 
 ### Behavior
 
-PartnerController calls PartnerApiClient, which sends a real GET request accepting JSON. It extracts the configured list, validates its structure, and returns items or an error identifier. The Blade view displays actual fields or a translated status message. There is no local JSON fallback.
+PartnerController calls PartnerApiClient, which sends a GET request accepting JSON.
 
-Connection timeout is 3 seconds; total timeout is 8 seconds.
+The client extracts the configured list, validates its structure, and returns items or an error identifier. The Blade view displays the returned fields or a translated status message.
+
+The documented implementation does not use a local JSON fallback.
+
+**Documented connection timeout:** 3 seconds.  
+**Documented total timeout:** 8 seconds.
+
+### Error Handling
 
 | Failure | Result |
 |---|---|
@@ -459,9 +619,20 @@ Connection timeout is 3 seconds; total timeout is 8 seconds.
 | Empty list | `empty` |
 | Timeout / connection failure | `connection` |
 
-**Pending:** Obtain the provider URL and JSON contract, configure the environment, and confirm real consumption locally and from GCP.
+### Pending Acceptance
 
-<img width="1340" height="852" alt="image" src="https://github.com/user-attachments/assets/6e39e231-9d6c-4606-b702-5b1f616b475e" />
+- Confirm the provider team and project name.
+- Obtain the provider URL and JSON contract.
+- Configure the runtime environment.
+- Confirm real consumption locally.
+- Confirm real consumption from GCP.
+- Update the diagram and README with the final provider identification.
+
+### Partner Integration Evidence
+
+<p align="center">
+  <img width="900" alt="Safety Rental partner service integration evidence" src="https://github.com/user-attachments/assets/6e39e231-9d6c-4606-b702-5b1f616b475e" />
+</p>
 
 ## 10. Third-Party Service Consumption
 
@@ -469,6 +640,8 @@ Connection timeout is 3 seconds; total timeout is 8 seconds.
 **Provider:** Google.  
 **Purpose:** Calculate driving distance, estimated travel time, and navigation instructions to the pickup branch.  
 **Application route:** `/catalog/{id}/pickup-route`.
+
+### Implementation
 
 | Component | File |
 |---|---|
@@ -482,71 +655,157 @@ Connection timeout is 3 seconds; total timeout is 8 seconds.
 | Configuration | `config/integrations.php` |
 | Messages | `lang/{locale}/pickup.php`, `lang/{locale}/integrations.php` |
 
-### Configuration and Request
+### Configuration
 
 ```dotenv
 GOOGLE_MAPS_API_KEY=
 ```
 
-The key is read by backend configuration and sent in the `X-Goog-Api-Key` header. The provider URL is defined in the reviewed client:
+The key is read by backend configuration and sent in the `X-Goog-Api-Key` header.
+
+The documented provider endpoint is:
 
 ```http
 POST https://routes.googleapis.com/directions/v2:computeRoutes
 ```
 
-The private key must not be committed or exposed in Blade, JavaScript, or Maps links. Add the empty variable name to `.env.example` if it is not already present.
+The key must remain in private runtime configuration.
 
-The customer enters an origin address or grants browser geolocation permission. The destination uses the branch address, city, and Colombia. Manual branch coordinate entry is not required by the current client.
+Add the empty variable name to `.env.example` if it is not already present.
 
-Requests use `DRIVE`, `TRAFFIC_AWARE`, `METRIC`, and the active language (`pt` maps to `pt-BR`). Returned distance becomes kilometers; duration becomes estimated minutes. Connection timeout is 3 seconds and total timeout is 10 seconds.
+### Request Flow
 
-### Errors
+1. The customer opens the pickup route interface.
+2. The customer enters an origin address or grants browser geolocation permission.
+3. FormRequest validates the submitted input.
+4. The controller retrieves the pickup branch information.
+5. GoogleMapsRoutesClient sends the route request.
+6. The application processes the returned distance, duration, and instructions.
+7. The view presents the result or a translated error message.
 
-Missing configuration, invalid origin, missing destination, HTTP errors, quota limits, invalid / empty route data, and connection failures produce translated messages. The reservation flow remains available when route calculation fails.
+The destination uses the branch address, city, and Colombia. Manual branch coordinate entry is not required by the documented client.
+
+### Route Parameters
+
+The documented requests use:
+
+- `DRIVE`
+- `TRAFFIC_AWARE`
+- `METRIC`
+- The active interface language, with `pt` mapped to `pt-BR`
+
+Returned distance becomes kilometers. Returned duration becomes estimated minutes.
+
+**Documented connection timeout:** 3 seconds.  
+**Documented total timeout:** 10 seconds.
+
+### Error Handling
+
+The interface presents translated messages for:
+
+- Missing configuration.
+- Invalid origin.
+- Missing destination.
+- HTTP errors.
+- Quota limits.
+- Invalid or empty route data.
+- Connection failures.
+
+The reservation flow remains available when route calculation fails.
 
 ### Google Maps Link
 
-The interface also opens `https://www.google.com/maps/dir/?api=1` with origin, destination, and driving mode. This browser link is separate from the Routes API call and does not expose the backend key. Google Maps may recalculate the route or travel time.
+The interface also opens:
 
-**Pending verification:** Complete origin addresses, geolocation permission / denial, correct branch destinations, comparison with intended locations, translated messages, and successful real requests from GCP. Addresses must include their city to reduce ambiguous geocoding.
+```text
+https://www.google.com/maps/dir/?api=1
+```
 
-<img width="742" height="591" alt="image" src="https://github.com/user-attachments/assets/608e6478-3da3-454b-9354-ec3be1e24236" />
+The link includes origin, destination, and driving mode.
+
+This browser link is separate from the Routes API call and does not expose the backend key. Google Maps may recalculate the route or travel time.
+
+### Pending Verification
+
+- Complete origin addresses.
+- Geolocation permission and denial.
+- Correct branch destinations.
+- Comparison with the intended locations.
+- Translated messages.
+- Successful real requests from GCP.
+
+Addresses should include their city to reduce ambiguous geocoding.
+
+### Route Integration Evidence
+
+<p align="center">
+  <img width="900" alt="Safety Rental pickup route and Google Routes integration evidence" src="https://github.com/user-attachments/assets/608e6478-3da3-454b-9354-ec3be1e24236" />
+</p>
 
 ## 11. Dependency Inversion
 
 **Feature:** Administrator reservation reports in PDF and Excel.
 
+### Structure
+
 | Element | Name | Location |
 |---|---|---|
 | Contract | ReportGenerator | `app/Interfaces/ReportGenerator.php` |
-| PDF implementation | PdfReportGenerator | `app/Reports/PdfReportGenerator.php` |
-| Excel implementation | ExcelReportGenerator | `app/Reports/ExcelReportGenerator.php` |
-| Binding | AppServiceProvider | `app/Providers/AppServiceProvider.php` |
+| PDF implementation | PdfReportGenerator | `app/Utils/PdfReportGenerator.php` |
+| Excel implementation | ExcelReportGenerator | `app/Utils/ExcelReportGenerator.php` |
+| Binding | ReportServiceProvider | `app/Providers/ReportServiceProvider.php` |
 | Consumer | Admin ReservationController | `app/Http/Controllers/Admin/ReservationController.php` |
 
-The controller receives ReportGenerator through constructor injection. Both concrete classes implement `generate(Collection $reservations, array $metadata = []): Response` using the response contract declared by the interface.
+The latest main-branch review places the report implementations in `app/Utils/` and their binding in `ReportServiceProvider`.
 
-The provider selects Excel when the `format` query value is `excel` or `xlsx`; otherwise it selects PDF, including when the parameter is absent.
+References to `app/Reports/` or a report binding in `AppServiceProvider` from the earlier draft must be updated.
 
-The implemented binding is:
+### Explanation
+
+The controller depends on the ReportGenerator interface.
+
+The PDF and Excel generators implement the same contract. Laravel’s service container resolves the selected implementation through the registered provider.
+
+This allows the controller to request report generation through the abstraction while each implementation handles its own output format.
+
+### Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| ReportGenerator | Define the operation shared by report implementations |
+| PdfReportGenerator | Generate the PDF report |
+| ExcelReportGenerator | Generate the Excel report |
+| ReportServiceProvider | Register the report dependency |
+| Admin ReservationController | Obtain the report data and request generation |
+
+### Report Generation
+
+The attached draft documents this method contract:
 
 ```php
-$this->app->bind(ReportGenerator::class, function (Application $app): ReportGenerator {
-    $format = strtolower((string) request()->query('format', 'pdf'));
-
-    if ($format === 'excel' || $format === 'xlsx') {
-        return $app->make(ExcelReportGenerator::class);
-    }
-
-    return $app->make(PdfReportGenerator::class);
-});
+generate(Collection $reservations, array $metadata = []): Response
 ```
 
-PDF generation uses DomPDF locally. The Excel implementation generates an `.xlsx` workbook. These are local report implementations, not external API consumptions.
+The exact signature and format-selection logic must match the final interface and provider.
 
-**Pending verification:** Execute both exports and confirm the downloaded files open correctly and respect the report filters.
+PDF generation uses DomPDF locally. The Excel implementation generates an `.xlsx` workbook.
 
-<img width="1222" height="856" alt="image" src="https://github.com/user-attachments/assets/e21f58ea-0031-45b6-82cb-02f60a994a05" />
+These are local report implementations rather than external API consumptions.
+
+### Pending Verification
+
+- Execute PDF export.
+- Execute Excel export.
+- Confirm that both downloaded files open correctly.
+- Confirm that report filters are respected.
+- Confirm provider registration in the final application configuration.
+- Ensure that documentation and diagrams use the final file paths.
+
+### Dependency Inversion Evidence
+
+<p align="center">
+  <img width="900" alt="Safety Rental report generation and dependency inversion evidence" src="https://github.com/user-attachments/assets/e21f58ea-0031-45b6-82cb-02f60a994a05" />
+</p>
 
 ## 12. Docker Deployment on GCP and Continuous Deployment
 
@@ -556,7 +815,9 @@ PDF generation uses DomPDF locally. The Excel implementation generates an `.xlsx
 
 ### Status
 
-The reviewed ZIP does not contain the proposed `.github/workflows/docker-image.yml` or Dockerfile. This section records the target deployment plan; a functioning pipeline and GCP deployment are not claimed as completed.
+The attached draft records a target deployment plan.
+
+The final Dockerfile, workflow, published image, GCP runtime, and automatic update behavior require confirmation before deployment is described as complete.
 
 ### Target Flow
 
@@ -569,10 +830,18 @@ The reviewed ZIP does not contain the proposed `.github/workflows/docker-image.y
 
 ### Workflow to Implement / Confirm
 
-**Proposed file:** `.github/workflows/docker-image.yml`.
+**Proposed file:**
 
-- Pull requests to `main`: build validation without publication.
-- Pushes / merges to `main`: build and publish the image.
+```text
+.github/workflows/docker-image.yml
+```
+
+Expected behavior:
+
+| Trigger | Expected action |
+|---|---|
+| Pull request to `main` | Build validation without publication |
+| Push / merge to `main` | Build and publish the image |
 
 ### Credentials and Runtime Configuration
 
@@ -581,11 +850,15 @@ The reviewed ZIP does not contain the proposed `.github/workflows/docker-image.y
 | GitHub Actions secrets | `DOCKERHUB_USER`, `DOCKERHUB_TOKEN1`, subject to the final workflow |
 | Private runtime environment | `APP_KEY`, `APP_URL`, `APP_ENV`, `APP_DEBUG`, database connection variables, `GOOGLE_MAPS_API_KEY`, `PARTNER_API_URL`, `PARTNER_API_ITEMS_PATH` |
 
-Database credentials and API keys belong in private runtime configuration. They must not be baked into the image or committed. If the final workflow needs additional secrets, document their names only.
+Database credentials and API keys belong in private runtime configuration.
+
+If the final workflow needs additional secrets, document their names only.
 
 ### Proposed VM Commands
 
-Run only after the image, network, runtime environment, and persistence requirements have been configured. The environment file below is a placeholder private file on the VM.
+Run only after the image, network, runtime environment, and persistence requirements have been configured.
+
+The environment file below represents a private file on the VM.
 
 ```bash
 docker run -d --name safetyrental \
@@ -602,7 +875,7 @@ docker run -d --name watchtower \
   containrrr/watchtower --interval 60 safetyrental
 ```
 
-The final setup must confirm persistent uploads / storage, database connectivity, migration execution, public HTTPS access, and the Watchtower version / Docker compatibility before acceptance.
+The final setup must confirm persistent uploads / storage, database connectivity, migration execution, public HTTPS access, and Watchtower / Docker compatibility before acceptance.
 
 ### Deployment Acceptance
 
@@ -624,25 +897,32 @@ The final setup must confirm persistent uploads / storage, database connectivity
 | PDF and Excel reports | ReportGenerator abstraction with two implementations | Wendy Vanessa Atehortúa | Implemented; export validation pending |
 | Pickup route usability | Address input / browser geolocation and Google Maps links | Usability / Integrations | Implemented; real route checks pending |
 | Factories and seeders | Domain development / test data | Backend | Present |
-| Pagination | No implemented pagination confirmed in the reviewed controllers | Backend | Not claimed as complete |
-| File upload | No completed upload flow confirmed by this review | Backend | Not claimed as complete |
+| Pagination | Final implementation requires confirmation | Backend | Not claimed as complete |
+| File upload | Completed upload flow requires confirmation | Backend | Not claimed as complete |
 | Separate side menu | Not confirmed in the reviewed implementation | Usability | Optional / pending |
 | Home banner / carousel | Final behavior and deployed assets require review | Usability | Pending verification |
 
 ## 14. Outstanding Delivery Items
 
 - Insert and approve the final class diagram and architecture diagram.
-- Add the GitHub Project and relevant issue / PR / commit links.
-- Reconcile Deliverable 1 corrections with the instructor's official feedback.
-- Confirm the final branch includes the intended code corrections and removes unused code.
+- Replace the diagram image placeholders with their final GitHub image URLs.
+- Insert one representative language image.
+- Add relevant issue / PR / commit links.
+- Reconcile Deliverable 1 corrections with the instructor’s official feedback.
+- Confirm that the final branch includes the intended code corrections and removes unused code.
 - Run the unit tests and record their actual results.
 - Verify PDF / Excel exports and final form / navigation behavior.
 - Review the five documented interface languages on the deployed application.
-- Obtain the Team 05 endpoint / JSON contract and validate real consumption.
-- Publish the vehicle API and confirm consumption by the following team through the architect.
-- Update README and `.env.example` with the final endpoint / configuration documentation.
-- Confirm Google Routes configuration, destination accuracy, restrictions, billing, and GCP requests.
+- Confirm the partner team identification, endpoint, and JSON contract.
+- Validate real partner service consumption.
+- Publish the vehicle API at the final documented endpoint.
+- Confirm consumption by the following team through the architect.
+- Reconcile the documented JSON fields with the final VehicleResource.
+- Update README and `.env.example` with final endpoint / configuration documentation.
+- Confirm Google Routes configuration, destination accuracy, and successful GCP requests.
+- Confirm the report implementation paths and ReportServiceProvider registration.
 - Implement / confirm the Dockerfile, workflow, image publication, GCP runtime, and automatic updates.
+- Update outdated `/api/vehiculos` and `/aliados` references to the final routes.
 
 ## 15. Laravel Implementation
 
@@ -650,10 +930,8 @@ The final setup must confirm persistent uploads / storage, database connectivity
 |---|---|
 | Repository | [Safety Rental](https://github.com/IsabellaCada2506/safety-rental) |
 | GitHub Wiki | [Safety Rental Wiki](https://github.com/IsabellaCada2506/safety-rental/wiki) |
-| GitHub Project | https://github.com/users/IsabellaCada2506/projects/1 |
+| GitHub Project | [Safety Rental Project](https://github.com/users/IsabellaCada2506/projects/1) |
 | GCP application | [PENDING PUBLIC APPLICATION URL] |
 | Docker Hub target | `iocampos1/safetyrental` — publication / accessibility pending confirmation |
 | Class diagram | [PENDING FINAL LINK] |
 | Architecture diagram | [PENDING FINAL LINK] |
-
-This delivery documents the implemented code and preserves pending items explicitly rather than presenting unverified deployment or integration results as completed work.
