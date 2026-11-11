@@ -382,9 +382,7 @@ User-entered names, addresses, vehicle data, and other stored content are not au
 ### Language Evidence
 
 <p align="center">
-  <img width="900" alt="Safety Rental language selector and translated interface" src="
-<img width="1600" height="849" alt="image" src="https://github.com/user-attachments/assets/fac62e83-3086-4c7f-a1f3-3c3dca35f71b" />
-" />
+  <img width="900" alt="Safety Rental language selector and translated interface" src="https://github.com/user-attachments/assets/fac62e83-3086-4c7f-a1f3-3c3dca35f71b" />
 </p>
 
 ## 7. Unit Tests
