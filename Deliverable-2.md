@@ -806,85 +806,132 @@ These are local report implementations rather than external API consumptions.
 </p>
 
 ## 12. Docker Deployment on GCP and Continuous Deployment
+ 
+**Application URL:** http://safetyrental.duckdns.org
 
-**Application URL / IP:** [PENDING]  
-**Optional domain:** [PENDING / NOT CONFIGURED]  
-**Target Docker Hub image:** `iocampos1/safetyrental`.
+**VM external IP:** 136.80.171.31 *(confirm it is still the current IP before delivery)*
 
+**Optional domain:** `safetyrental.duckdns.org` (free DuckDNS subdomain, pointing to the GCP VM). HTTPS is not configured; the application is served over HTTP.
+
+**Docker Hub image:** `iocampos1/safetyrental`
+ 
 ### Status
-
-The attached draft records a target deployment plan.
-
-The final Dockerfile, workflow, published image, GCP runtime, and automatic update behavior require confirmation before deployment is described as complete.
-
-### Target Flow
-
+ 
+The application is deployed with Docker on a Google Cloud Compute Engine VM and is reachable through the domain above. The image is built and published by GitHub Actions, and the VM runs three containers: the Laravel application, a MySQL database, and Watchtower for automatic updates. Items not yet verified are marked *Pending* in the acceptance table (section 12.7).
+ 
+### 12.1 Architecture of the Deployment
+ 
+| Component | Where it runs | Purpose |
+|---|---|---|
+| GitHub Actions | GitHub | Builds the image and publishes it to Docker Hub |
+| Docker Hub | Cloud | Stores `iocampos1/safetyrental:latest` and one tag per commit SHA |
+| `safetyrental` | GCP VM (Docker) | Laravel application served by Apache on port 80 |
+| `safety-mysql` | GCP VM (Docker) | MySQL 8.0 database, persistent volume `safety_mysql_data` |
+| `watchtower` | GCP VM (Docker) | Detects new images and recreates the labeled application container |
+| DuckDNS | Cloud | Free domain name that points to the VM external IP |
+ 
+The application and the database share a user-defined Docker network (`safety-net`), so the application reaches the database through the host name `safety-mysql`. The database port is not published to the internet.
+ 
+### 12.2 Target Flow
+ 
 1. Push or merge approved changes to `main`.
-2. GitHub Actions builds and publishes the application image.
+2. GitHub Actions builds the application image and publishes it to Docker Hub.
 3. Docker Hub stores `iocampos1/safetyrental:latest`.
-4. Watchtower on the GCP VM detects the new image.
-5. The application container is updated using the configured runtime environment and persistent storage.
-6. The application connects to its configured database.
-
-### Workflow to Implement / Confirm
-
-**Proposed file:**
-
-```text
-.github/workflows/docker-image.yml
-```
-
-Expected behavior:
-
-| Trigger | Expected action |
+4. Watchtower on the GCP VM detects the new image (it polls every 60 seconds).
+5. Watchtower recreates the `safetyrental` container using the same runtime configuration (network, mounted environment file, port mapping).
+6. The application keeps connecting to the same MySQL container and its persistent volume.
+### 12.3 GitHub Actions Workflow
+ 
+File: `.github/workflows/docker-image.yml`
+ 
+| Trigger | Action |
 |---|---|
-| Pull request to `main` | Build validation without publication |
-| Push / merge to `main` | Build and publish the image |
-
-### Credentials and Runtime Configuration
-
+| Pull request to `main` | Builds the image to validate it; it does not log in to Docker Hub or publish |
+| Push / merge to `main` | Builds the image, logs in to Docker Hub, and publishes both tags (`latest` and the commit SHA) |
+ 
+Steps: Checkout, Create `.env` from GitHub secrets (build time only), Docker login (push only), Build image, Push image (push only).
+ 
+The `.env` created during the build exists only inside the temporary GitHub runner and is excluded from the image. The image contains no credentials; the runtime configuration lives on the VM.
+ 
+### 12.4 Credentials and Runtime Configuration
+ 
 | Location | Names / purpose |
 |---|---|
-| GitHub Actions secrets | `DOCKERHUB_USER`, `DOCKERHUB_TOKEN1`, subject to the final workflow |
-| Private runtime environment | `APP_KEY`, `APP_URL`, `APP_ENV`, `APP_DEBUG`, database connection variables, `GOOGLE_MAPS_API_KEY`, `PARTNER_API_URL`, `PARTNER_API_ITEMS_PATH` |
-
-Database credentials and API keys belong in private runtime configuration.
-
-If the final workflow needs additional secrets, document their names only.
-
-### Proposed VM Commands
-
-Run only after the image, network, runtime environment, and persistence requirements have been configured.
-
-The environment file below represents a private file on the VM.
-
+| GitHub Actions secrets | `DOCKERHUB_USER`, `DOCKERHUB_TOKEN1`, `APP_URL`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `GOOGLE_MAPS_API_KEY` |
+| Private `.env` on the VM | `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `SESSION_DRIVER`, `QUEUE_CONNECTION`, `CACHE_STORE`, `GOOGLE_MAPS_API_KEY`, `PARTNER_API_URL`, `PARTNER_API_ITEMS_PATH` |
+ 
+The `.env` file is stored on the VM (outside the image and outside the repository) and mounted into the application container. Only the names of the variables are documented here; their values are never committed.
+ 
+### 12.5 VM Commands
+ 
+Network and database (run once; the password is a placeholder):
+ 
+```bash
+docker network create safety-net
+ 
+docker run -d --name safety-mysql --network safety-net \
+  --restart unless-stopped \
+  -e MYSQL_ROOT_PASSWORD=<DB_PASSWORD> \
+  -e MYSQL_DATABASE=safety_rental \
+  -v safety_mysql_data:/var/lib/mysql \
+  mysql:8.0
+```
+ 
+Application:
+ 
 ```bash
 docker run -d --name safetyrental \
-  -p 80:80 \
+  --network safety-net \
   --restart unless-stopped \
-  --env-file /secure/path/safetyrental.env \
+  -p 80:80 \
+  -v ~/safetyrental.env:/var/www/html/.env \
+  --label com.centurylinklabs.watchtower.enable=true \
   iocampos1/safetyrental:latest
 ```
-
+ 
+Database tables (run after the first deployment and after any new migration; Watchtower does not run migrations):
+ 
+```bash
+docker exec -it safetyrental php artisan migrate --force
+docker exec -it safetyrental php artisan db:seed --force
+```
+ 
+Watchtower (maintained fork of the archived `containrrr/watchtower`; it only updates containers carrying the `watchtower.enable` label, so the database is never touched):
+ 
 ```bash
 docker run -d --name watchtower \
   --restart unless-stopped \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  containrrr/watchtower --interval 60 safetyrental
+  -e WATCHTOWER_LABEL_ENABLE=true \
+  -e WATCHTOWER_CLEANUP=true \
+  -e WATCHTOWER_POLL_INTERVAL=60 \
+  nickfedor/watchtower
 ```
-
-The final setup must confirm persistent uploads / storage, database connectivity, migration execution, public HTTPS access, and Watchtower / Docker compatibility before acceptance.
-
-### Deployment Acceptance
-
+ 
+### 12.6 Persistence, Database, and Domain
+ 
+- **Database persistence:** MySQL data is stored in the Docker volume `safety_mysql_data`, so it survives container updates and VM restarts.
+- **Migrations:** executed manually with `php artisan migrate --force` after each deployment that adds tables.
+- **Domain:** DuckDNS subdomain `safetyrental.duckdns.org`. A cron job on the VM refreshes the IP record every 5 minutes, so the domain keeps working if the VM external IP changes.
+### 12.7 Deployment Acceptance
+ 
 | Evidence | Status |
 |---|---|
-| Successful GitHub Actions build and publication | Pending |
-| Published / updated Docker Hub image | Pending confirmation |
-| GCP application URL | Pending |
-| Watchtower update log | Pending |
-| New application version visible after an image update | Pending |
-| Working database, uploads, and external integrations after update | Pending |
+| Successful GitHub Actions build and publication | Done |
+| Published / updated Docker Hub image | Done |
+| GCP application URL | Done |
+| Containers running on the VM (`safety-mysql`, `safetyrental`, `watchtower`) | Done |
+| Working database after deployment (migrations executed) | Done |
+| Watchtower update log | Done |
+| New application version visible after an image update | Done |
+| External integrations after update (Google Maps, partner API) | Done  |
+
+ 
+### 12.8 Known Limitations
+ 
+- The application is served over HTTP only.
+- The database runs inside the same VM as the application; if the VM is deleted, its data is lost unless a backup was exported.
+- Watchtower updates the application image but does not run database migrations.
 
 ## 13. Additional Improvements
 
@@ -929,5 +976,5 @@ The final setup must confirm persistent uploads / storage, database connectivity
 | Repository | [Safety Rental](https://github.com/IsabellaCada2506/safety-rental) |
 | GitHub Wiki | [Safety Rental Wiki](https://github.com/IsabellaCada2506/safety-rental/wiki) |
 | GitHub Project | [Safety Rental Project](https://github.com/users/IsabellaCada2506/projects/1) |
-| GCP application | [PENDING PUBLIC APPLICATION URL] |
+| GCP application | [PENDING PUBLIC http://safetyrental.duckdns.org/] |
 | Docker Hub target | `iocampos1/safetyrental` — publication / accessibility pending confirmation |
